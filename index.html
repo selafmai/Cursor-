@@ -403,11 +403,19 @@ main{grid-column:2;overflow:auto;padding:20px 24px 40px}
   .bottom-tabs a .ic{font-size:20px}
   .funnel span{font-size:10px}
   .sec-title .tools .sortsel{width:100%;min-height:44px;margin-top:6px}
-  .rail-mobile-fab{display:flex}
 }
-@media(min-width:768px){.bottom-tabs{display:none!important}.rail-mobile-fab{display:none!important}}
+@media(min-width:768px){.bottom-tabs{display:none!important}}
 @media(min-width:1280px){.rail-toggle{display:inline-flex}}
-.rail-mobile-fab{display:none;position:fixed;right:16px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:35;width:52px;height:52px;border-radius:50%;background:var(--brand);color:#fff;border:0;box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:22px;align-items:center;justify-content:center}
+.rail-mob-btn{display:none;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:8px;background:rgba(255,255,255,.22);color:#fff;font-size:20px;flex:none}
+@media(max-width:767px){
+  .rail-mob-btn{display:inline-flex}
+  .rail-toggle{display:none!important}
+}
+@media(max-width:420px){
+  .demo,.peer-tog{display:none}
+  .roles button{font-size:10px;padding:10px 4px}
+  .brand i{width:24px;height:24px;font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -428,6 +436,7 @@ main{grid-column:2;overflow:auto;padding:20px 24px 40px}
       <button type="button" data-r="vodja">Vodja</button>
     </div>
     <button type="button" class="rail-toggle" id="railBtn" aria-label="Desni panel">Panel</button>
+    <button type="button" class="rail-mob-btn" id="railFab" aria-label="Hitre informacije">☰</button>
     <div class="who"><span id="whoName"></span><div class="avatar" id="whoAv"></div></div>
   </header>
 
@@ -453,7 +462,6 @@ main{grid-column:2;overflow:auto;padding:20px 24px 40px}
 </div>
 
 <nav class="bottom-tabs" id="bottomNav" aria-label="Glavna navigacija"></nav>
-<button type="button" class="rail-mobile-fab" id="railFab" aria-label="Hitre informacije" title="Hitre informacije">☰</button>
 <div class="ov" id="railMobOv" aria-hidden="true">
   <div class="modal" role="dialog" aria-modal="true" aria-label="Hitre informacije" style="max-width:100%;width:100%;border-radius:12px 12px 0 0;max-height:85vh">
     <header><div><b>Hitre informacije</b></div><button type="button" class="btn ghost sm" id="railMobX" aria-label="Zapri">✕</button></header>
@@ -1157,7 +1165,7 @@ function render(){
   const railContent=state.screen==='mojdan'?railHtml():'<p class="ss">Panel je na voljo na zaslonu Moj dan.</p>';
   $('#railBody').innerHTML=railContent;
   const rf=$('#railFab');
-  if(rf) rf.style.display=state.screen==='mojdan'&&window.innerWidth<768?'flex':'none';
+  if(rf) rf.hidden=!(state.screen==='mojdan'&&window.innerWidth<768);
   if(state.modal==='railMob') $('#railMobBody').innerHTML=railContent;
   if(state.keepFocus){const s=$('#q')||$('#globalQ');if(s){s.focus();const L=s.value.length;s.setSelectionRange(L,L)}state.keepFocus=false}
   syncOverlays();
