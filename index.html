@@ -345,8 +345,10 @@ main{grid-column:2;overflow:auto;padding:20px 24px 40px}
   .who span{display:none}
   .topbar{flex-wrap:wrap;align-items:center;padding:8px 10px calc(8px + env(safe-area-inset-top,0px));gap:6px 8px;position:sticky;top:0;z-index:45}
   .topbar .spacer{display:none}
-  .brand{flex:1;min-width:0;font-size:14px}
+  .brand{flex:1 1 auto;min-width:0;font-size:14px;max-width:calc(100% - 100px)}
   .brand>span{display:none}
+  .who{order:2;margin-left:auto}
+  .rail-mob-btn{order:3}
   .gsearch{flex:1 1 100%;order:10;width:100%!important;max-width:none;font-size:16px;padding:10px 14px;min-height:44px;border-radius:8px}
   .mode-toggle{flex:1 1 100%;order:11;justify-content:stretch}
   .mode-toggle button{flex:1;min-height:44px;padding:10px}
