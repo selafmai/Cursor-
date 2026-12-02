@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Triglav 360 · Demo</title>
+<style>
+:root{
+  --brand:#cb2d2d; --brand-dark:#a02020; --brand-bg:#fbe9e9;
+  --bg:#f5f5f5; --card:#fff; --line:#e0e0e0; --line2:#f0f0f0;
+  --t1:#242424; --t2:#424242; --t3:#616161;
+  --ok:#107c10; --ok-bg:#e8f5e9; --info:#2a78d6;
+  --warn:#8a4b00; --warn-bg:#fff3c4; --late:#b10e1c; --late-bg:#fae6e8;
+  --r:6px; --sh:0 1px 2px rgba(0,0,0,.14),0 0 2px rgba(0,0,0,.12);
+  font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--t1);font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+/* app grid defined below with right rail */
+.topbar{grid-column:1/-1;background:var(--brand);color:#fff;display:flex;align-items:center;gap:16px;padding:0 16px;box-shadow:var(--sh);z-index:5}
+.brand{font-weight:600;font-size:16px;display:flex;gap:8px;align-items:center}
+.brand i{width:26px;height:26px;border-radius:4px;background:#fff;color:var(--brand);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700}
+.spacer{flex:1}
+.demo{font-size:12px;display:flex;align-items:center;gap:6px;opacity:.92;cursor:pointer;white-space:nowrap}
+.roles{display:flex;background:rgba(255,255,255,.16);border-radius:16px;padding:2px}
+.roles button{background:transparent;border:0;color:#fff;padding:5px 14px;border-radius:14px;font-size:12px;font-weight:600;opacity:.85}
+.roles button.on{background:#fff;color:var(--brand);opacity:1}
+.who{display:flex;align-items:center;gap:8px;font-size:12px}
+.avatar{width:30px;height:30px;border-radius:50%;background:#a02020;border:1px solid rgba(255,255,255,.5);display:grid;place-items:center;font-weight:600;font-size:12px}
+nav{background:#fff;border-right:1px solid var(--line);padding:8px 0;overflow:auto}
+nav h6{margin:14px 16px 4px;font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--t3)}
+nav a{display:flex;gap:10px;align-items:center;padding:8px 16px;color:var(--t1);text-decoration:none;border-left:3px solid transparent;font-size:14px}
+nav a:hover{background:#f5f5f5}
+nav a.on{background:var(--brand-bg);border-left-color:var(--brand);color:#761818;font-weight:600}
+nav a .ic{width:18px;text-align:center}
+nav a .navbadge{margin-left:auto}
+/* main padding in layout shell */
+.wrap{max-width:1240px;margin:0 auto}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.head h1{margin:0;font-size:26px;font-weight:600}
+.head p{margin:4px 0 0;color:var(--t3);font-size:13px}
+.btn{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #c8c8c8;border-radius:4px;padding:5px 12px;min-height:30px;font-size:13px}
+.btn:hover{background:#f5f5f5}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.pri:hover{background:var(--brand-dark)}
+.btn.sm{padding:3px 10px;min-height:26px;font-size:12px}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:#ececec}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px}
+.card+.card{margin-top:12px}
+.sec-title{font-size:12px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.4px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.kpi{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.kpi .lab{font-size:11px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.3px;display:flex;justify-content:space-between;gap:8px}
+.kpi .valrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+.kpi .val{font-size:30px;font-weight:600;line-height:1.15}
+.kpi .sub{font-size:12px;color:var(--t3)}
+.kpi .msg{font-size:13px;font-weight:600;margin-top:6px;margin-bottom:10px}
+.kpi .msg.ok{color:var(--ok)}.kpi .msg.warn{color:var(--warn)}.kpi .msg.bad{color:var(--late)}
+.stat{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:12px;white-space:nowrap}
+.stat i{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor}
+.stat.ok{background:var(--ok-bg);color:var(--ok)}
+.stat.warn{background:var(--warn-bg);color:var(--warn)}
+.stat.bad{background:var(--late-bg);color:var(--late)}
+.bar{position:relative;height:8px;background:#ececec;border-radius:4px;margin-top:8px}
+.bar>span{display:block;height:100%;background:var(--info);border-radius:4px}
+.bar.ok>span{background:var(--ok)}
+.bar .mk{position:absolute;top:-3px;width:2px;height:14px;background:#242424;margin-left:-1px}
+.tag{display:inline-block;font-size:10px;font-weight:600;padding:1px 7px;border-radius:9px;background:#fff1d6;color:#7a4500;border:1px solid #f0c27a;text-transform:none;letter-spacing:0;white-space:nowrap}
+.kpi.pending{background:#fafafa;border:1px dashed #bdbdbd;box-shadow:none}
+.kpi.pending .val{color:var(--t3);font-size:22px}
+.funnel{display:flex;gap:3px;margin-top:10px}
+.funnel div{flex:1;min-width:0}
+.funnel b{display:block;font-size:16px}
+.funnel span{font-size:11px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.funnel i{display:block;height:6px;border-radius:3px;margin-top:3px}
+.f1{background:#86b6ef}.f2{background:#5598e7}.f3{background:#2a78d6}.f4{background:#1c5cab}
+.bench{border-top:1px solid var(--line2);margin-top:auto;padding-top:8px}
+.bench .r1{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--t2)}
+.bench .r1 b{font-weight:600}
+.bench .rel{font-weight:600;white-space:nowrap}
+.bench .rel.up{color:var(--ok)}.bench .rel.down{color:var(--warn)}
+.track{position:relative;height:14px;margin:6px 0 2px}
+.track .ln{position:absolute;left:0;right:0;top:6px;height:2px;background:#e0e0e0}
+.track .tk{position:absolute;top:3px;width:2px;height:8px;background:#9a9a9a;margin-left:-1px}
+.track .me{position:absolute;top:1px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--brand);border:2px solid #fff;box-shadow:0 0 0 1px var(--brand)}
+.bench .lg{display:flex;justify-content:space-between;font-size:11px;color:var(--t3)}
+
+/* Zahteva ukrep */
+.act{margin-bottom:12px}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.achip{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:var(--r);padding:8px 14px;box-shadow:var(--sh);min-width:200px;text-align:left}
+.achip:hover{background:#fdf5f5}
+.achip.on{background:var(--brand-bg);border-color:#e6b8b8;border-left-color:var(--brand)}
+.achip .n{font-size:22px;font-weight:700;color:var(--brand);min-width:30px}
+.achip .t{font-size:13px;font-weight:600;line-height:1.2}
+.achip .s{font-size:11px;color:var(--t3)}
+.achip.zero{border-left-color:#bdbdbd;opacity:.7}.achip.zero .n{color:#9a9a9a}
+.apanel{margin-top:10px;background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:4px 14px;border:1px solid #e6b8b8}
+.arow{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line2)}
+.arow:last-child{border-bottom:0}
+.arow .m{flex:1;min-width:0}
+.arow .m b{font-weight:600}
+.arow .m span{display:block;font-size:12px;color:var(--t3)}
+.scrollbox{max-height:290px;overflow:auto;padding-right:4px}
+
+/* layout */
+.cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:12px;align-items:start}
+.row{display:grid;grid-template-columns:30px 1fr auto auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line2)}
+.ico{width:30px;height:30px;border-radius:5px;display:grid;place-items:center;color:#fff;font-size:14px}
+.ico.call{background:var(--brand)}.ico.meet{background:#5c2e91}.ico.task{background:#8a4b00}.ico.renew{background:#1c5cab}
+.row .tt{font-weight:600}
+.row .tt small{font-weight:400;color:var(--t2);font-size:14px}
+.row .ss{font-size:12px;color:var(--t3);margin-top:1px}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:10px;white-space:nowrap}
+.pill.late{background:var(--late-bg);color:var(--late)}
+.pill.today{background:var(--warn-bg);color:var(--warn)}
+.pill.soon{background:#ececec;color:var(--t2)}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.more{display:flex;justify-content:center;gap:8px;padding-top:10px}
+.slot{display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line2)}
+.slot:last-child{border-bottom:0}
+.slot .tm{font-weight:700}
+.slot .s{font-size:12px;color:var(--t3)}
+.side{display:flex;flex-direction:column;gap:12px}
+.foot{margin:18px 0 0;color:var(--t3);font-size:11px}
+.empty{padding:18px 0;text-align:center;color:var(--t3);font-size:13px}
+
+/* v5: orodna vrstica z filtri */
+.tb{padding:12px 16px 8px}
+.tb .sec-title{margin-bottom:8px}
+.tools{display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-weight:400}
+.tools input[type=search]{font:inherit;font-size:12px;padding:4px 12px;border:1px solid #c8c8c8;border-radius:14px;width:150px}
+.seg{display:inline-flex;border:1px solid #c8c8c8;border-radius:14px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:3px 12px;font-size:12px;font-weight:600;color:var(--t2)}
+.seg button.on{background:var(--brand);color:#fff}
+.fbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-bottom:6px}
+.fbar .sep{width:1px;height:20px;background:#d0d0d0;margin:0 4px}
+.fc{border:1px solid #c8c8c8;background:#fff;border-radius:16px;padding:3px 6px 3px 12px;font-size:12px;font-weight:600;color:var(--t2);display:inline-flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0}
+.fc:hover{background:#f5f5f5}
+.fc .n{background:#ececec;border-radius:10px;padding:0 7px;font-size:11px;min-width:20px;text-align:center;color:var(--t2)}
+.fc.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.fc.on .n{background:#fff;color:var(--brand)}
+.fc.zero:not(.on){opacity:.45}
+.fc.plain{padding:3px 12px}
+.afl{display:inline-flex;align-items:center;gap:6px;font-size:12px;background:#eef3fb;border:1px solid #c5d6f0;color:#1c4b8f;border-radius:12px;padding:2px 4px 2px 10px;margin:2px 0 6px}
+.afl button{border:0;background:transparent;font-weight:700;color:#1c4b8f;padding:0 6px}
+.lhead,.trow{display:flex;align-items:center;gap:10px}
+.lhead{font-size:11px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.3px;padding:0 0 6px;border-bottom:1px solid var(--line)}
+.lhead .c1,.trow .ico{width:30px;flex:none}
+.lhead .c2,.trow .tc{flex:1;min-width:0}
+.lhead .c3,.trow .tph{width:96px;flex:none}
+.lhead .c4,.trow .pill{width:130px;flex:none;text-align:center}
+.lhead .c5,.trow .btn{width:84px;flex:none;justify-content:center}
+.trow{padding:7px 0;border-bottom:1px solid var(--line2)}
+.trow .tc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow .tc small{color:var(--t2);font-size:13px}
+.trow .tph{font-size:12px;color:var(--t3)}
+.trow .ico{height:24px;width:24px;font-size:12px;flex:none}
+.trow.flagl{box-shadow:inset 3px 0 0 var(--late);padding-left:6px}
+.trow.flagw{box-shadow:inset 3px 0 0 #e0a800;padding-left:6px}
+.tblscroll{max-height:430px;overflow:auto;padding-right:4px}
+.sortsel{font:inherit;font-size:12px;padding:3px 6px;border:1px solid #c8c8c8;border-radius:4px;text-transform:none;letter-spacing:0;font-weight:400}
+.cnt{color:var(--t3);font-weight:400;text-transform:none;letter-spacing:0}
+
+/* faze */
+.board{display:grid;gap:10px}
+.phase{background:#fafafa;border:1px solid var(--line2);border-radius:var(--r);padding:8px;min-width:0}
+.phase h5{margin:0 0 8px;font-size:12px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.phase h5 .c{background:#e4e4e4;border-radius:10px;padding:0 8px;font-size:11px}
+.phase .ph-bar{height:3px;border-radius:2px;margin:-2px 0 8px}
+.pc{background:#fff;border:1px solid var(--line);border-radius:5px;padding:7px 9px;margin-bottom:6px;cursor:pointer}
+.pc:hover{border-color:#b8b8b8}
+.pc b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc .l2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-top:3px;font-size:11px;color:var(--t3)}
+.pc .l2 .w{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pc .pill{font-size:10px;padding:1px 7px;flex:none}
+.pc.late{border-left:3px solid var(--late)}
+.pc.warn{border-left:3px solid #e0a800}
+.phase .morebtn{display:block;width:100%;border:0;background:transparent;font-size:12px;color:var(--brand);font-weight:600;padding:2px 0}
+.phase .none{font-size:12px;color:var(--t3);text-align:center;padding:10px 0}
+
+/* skode */
+.badge{display:inline-block;min-width:22px;text-align:center;font-size:12px;font-weight:700;padding:1px 8px;border-radius:11px;background:var(--late);color:#fff}
+.skhead{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;flex-wrap:wrap}
+.sk{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line2);cursor:pointer}
+.sk .dot{width:8px;height:8px;border-radius:50%;background:#cfcfcf;flex:none}
+.sk.att .dot{background:var(--late)}
+.sk .m{flex:1;min-width:0}
+.sk .m b{font-size:13px;font-weight:600}
+.sk .m span{display:block;font-size:11px;color:var(--t3)}
+.sk .pill{font-size:10px;padding:1px 8px;flex:none}
+
+/* modal + toast */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.ov.open{display:flex}
+.modal{background:#fff;border-radius:8px;width:100%;max-width:480px;box-shadow:0 14px 28px rgba(0,0,0,.24)}
+.modal header{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start}
+.modal header b{font-size:16px}
+.modal header span{display:block;font-size:12px;color:var(--t3);margin-top:2px}
+.modal .bd{padding:14px 18px}
+.modal .ft{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.opts label{border:1px solid #c8c8c8;border-radius:16px;padding:6px 12px;font-size:13px;cursor:pointer}
+.opts label.sel{border-color:var(--brand);background:var(--brand-bg);font-weight:600}
+.opts input{display:none}
+.fld{display:grid;gap:4px;margin-bottom:12px;font-size:12px;font-weight:600}
+.fld input,.fld textarea{font:inherit;font-weight:400;font-size:13px;padding:6px 8px;border:1px solid #c8c8c8;border-radius:4px;width:100%}
+.fld small{font-weight:400;color:var(--t3)}
+#toasts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:100}
+.toast{background:#242424;color:#fff;padding:10px 16px;border-radius:4px;font-size:13px;box-shadow:0 8px 16px rgba(0,0,0,.25)}
+
+/* v6: vrsta zavarovanja */
+.pt{display:inline-block;white-space:nowrap;flex:none;font-size:10px;font-weight:600;color:var(--t2);background:#ececec;border-radius:3px;padding:0 6px 0 5px;margin-right:6px;line-height:16px}
+.pt::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#9a9a9a;margin-right:5px}
+.pt[data-p="Avto"]::before{background:#607d8b}
+.pt[data-p="Premoženje"]::before{background:#2e8b8b}
+.pt[data-p="Življenje"]::before{background:#8e5ea2}
+.pt[data-p="Zdravje"]::before{background:#d0709a}
+.pt[data-p="Pokojnine"]::before{background:#5b7fc7}
+.prwrap{position:relative;display:inline-block}
+.prbtn{border:1px solid #c8c8c8;background:#fff;border-radius:14px;padding:3px 12px;font-size:12px;font-weight:600;color:var(--t2);white-space:nowrap}
+.prbtn.on{background:var(--brand-bg);border-color:var(--brand);color:#761818}
+.pop{position:absolute;right:0;top:32px;z-index:30;background:#fff;border:1px solid #d0d0d0;border-radius:6px;box-shadow:0 8px 20px rgba(0,0,0,.18);padding:8px 10px;min-width:230px;text-align:left}
+.pop .ph{font-size:11px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.3px;margin-bottom:4px}
+.pop label{display:flex;align-items:center;gap:8px;padding:5px 2px;font-size:13px;cursor:pointer}
+.pop label .pt{margin-right:0;font-size:12px;background:transparent;padding:0;color:var(--t1)}
+.pop label .n{margin-left:auto;background:#ececec;border-radius:10px;padding:0 8px;font-size:11px;color:var(--t2)}
+.pop label.zero{opacity:.45}
+.pop .pf{border-top:1px solid var(--line2);margin-top:4px;padding-top:6px;text-align:right}
+.lhead .c6,.trow .tpr{width:100px;flex:none}
+.pc .l1{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.pc .l1 b{min-width:0;flex:1}
+.pc .l1 .pt{margin-right:0}
+.row .ss .pt,.sk .pt{margin-right:6px}
+.lnk{border:0;background:transparent;color:var(--brand);font-weight:600;font-size:12px;padding:0;margin:0 0 8px;text-align:left}
+.split{border:1px solid var(--line2);border-radius:5px;padding:6px 8px;margin-bottom:10px;background:#fafafa}
+.split .sr{display:flex;align-items:center;gap:8px;font-size:12px;padding:2px 0}
+.split .sr .pt{width:92px;background:transparent;padding:0;margin:0}
+.split .sb{flex:1;height:5px;background:#e4e4e4;border-radius:3px;overflow:hidden}
+.split .sb i{display:block;height:100%;background:#9aa7b4}
+.split .sr b{width:78px;text-align:right;font-weight:600}
+.split .sp{width:34px;text-align:right;color:var(--t3)}
+.split .sn{font-size:11px;color:var(--t3);margin-top:4px}
+/* layout shell */
+.app{display:grid;grid-template-columns:220px minmax(0,1fr) var(--rail-w,0px);grid-template-rows:48px 1fr;min-height:100vh}
+.app.rail-on{--rail-w:280px}
+main{grid-column:2;overflow:auto;padding:20px 24px 40px}
+.rail{grid-column:3;grid-row:2;background:#fff;border-left:1px solid var(--line);padding:14px 12px;overflow:auto;display:none}
+.app.rail-on .rail{display:block}
+.rail-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.rail .card{padding:12px}
+.rail .card+.card{margin-top:10px}
+.rail-actions{display:flex;flex-direction:column;gap:6px}
+.rail-actions .btn{width:100%;justify-content:flex-start;min-height:36px}
+.copilot{background:#f4f7fc;border:1px solid #c5d6f0;border-radius:var(--r);padding:10px 12px;font-size:12px;color:#1c3d6e}
+.copilot b{display:block;font-size:11px;text-transform:uppercase;color:var(--t3);margin-bottom:6px}
+.copilot ul{margin:0;padding-left:18px}
+.copilot li{margin:4px 0}
+/* topbar extras */
+.gsearch{font:inherit;font-size:13px;padding:6px 12px;border:1px solid rgba(255,255,255,.35);border-radius:16px;background:rgba(255,255,255,.15);color:#fff;width:min(240px,28vw)}
+.gsearch::placeholder{color:rgba(255,255,255,.75)}
+.mode-toggle{display:flex;background:rgba(255,255,255,.16);border-radius:16px;padding:2px;gap:0}
+.mode-toggle button{background:transparent;border:0;color:#fff;padding:5px 12px;border-radius:14px;font-size:12px;font-weight:600;opacity:.85;white-space:nowrap}
+.mode-toggle button.on{background:#fff;color:var(--brand);opacity:1}
+.peer-tog{font-size:12px;display:flex;align-items:center;gap:6px;opacity:.92;white-space:nowrap;cursor:pointer}
+.rail-toggle{display:none;background:rgba(255,255,255,.2);border:0;color:#fff;padding:5px 10px;border-radius:4px;font-size:12px}
+/* client link */
+.lnk-client{border:0;background:transparent;padding:0;font:inherit;font-weight:600;color:var(--brand);cursor:pointer;text-align:left}
+.lnk-client:hover{text-decoration:underline}
+/* field mode */
+.field-route{background:linear-gradient(135deg,#e8f4e8 0%,#f0f8ff 55%,#fff 100%);border:1px solid #c8dcc8;border-radius:var(--r);padding:14px;margin-bottom:12px}
+.map-pins{position:relative;height:120px;background:linear-gradient(180deg,#dce9f5 0%,#eef4ea 100%);border-radius:6px;margin-top:10px;overflow:hidden}
+.map-pins::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(0,0,0,.04) 39px,rgba(0,0,0,.04) 40px),repeating-linear-gradient(0deg,transparent,transparent 29px,rgba(0,0,0,.04) 29px,rgba(0,0,0,.04) 30px)}
+.pin{position:absolute;width:22px;height:22px;background:var(--brand);border:2px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:var(--sh)}
+.pin::after{content:"";position:absolute;width:6px;height:6px;background:#fff;border-radius:50%;top:5px;left:5px}
+.pin.done{background:var(--ok)}
+.pin.next{background:#2a78d6;transform:rotate(-45deg) scale(1.15)}
+.visit-list .row{grid-template-columns:36px 1fr auto}
+.visit-n{width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+.visit-n.ok{background:var(--ok)}
+.next-visit .btn{min-height:44px;min-width:44px}
+/* drawer */
+.drawer-ov{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:60;display:none}
+.drawer-ov.open{display:block}
+.drawer{position:fixed;top:0;right:0;width:min(440px,100vw);height:100%;background:#fff;box-shadow:-8px 0 24px rgba(0,0,0,.15);z-index:61;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .2s ease}
+.drawer-ov.open .drawer{transform:translateX(0)}
+.drawer header{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.drawer header h2{margin:0;font-size:18px}
+.drawer .tabs{display:flex;gap:4px;padding:8px 12px;border-bottom:1px solid var(--line);overflow:auto;flex-wrap:nowrap}
+.drawer .tabs button{border:0;background:#f0f0f0;padding:6px 10px;border-radius:14px;font-size:12px;font-weight:600;white-space:nowrap}
+.drawer .tabs button.on{background:var(--brand);color:#fff}
+.drawer .dbody{flex:1;overflow:auto;padding:14px 16px}
+.drawer .qa{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+/* screens */
+.stub{padding:24px;color:var(--t3);font-size:14px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:12px}
+.cal-grid b{display:block;text-align:center;padding:4px;color:var(--t3);font-size:11px}
+.cal-grid span{display:block;text-align:center;padding:8px 4px;border-radius:4px;background:#fafafa}
+.cal-grid span.on{background:var(--brand-bg);font-weight:700;color:#761818}
+.cal-grid span.mute{opacity:.35}
+.charts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.chart{background:#fafafa;border:1px solid var(--line2);border-radius:var(--r);padding:10px;min-height:140px}
+.chart h4{margin:0 0 8px;font-size:12px;color:var(--t3);font-weight:600}
+.chart svg{display:block;width:100%;height:100px}
+.str-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line2);cursor:pointer}
+.str-row:hover{background:#fafafa}
+/* bottom tabs */
+.bottom-tabs{display:none;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:40;padding:4px 0 env(safe-area-inset-bottom)}
+.bottom-tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;font-size:10px;color:var(--t2);text-decoration:none;border:0;background:transparent}
+.bottom-tabs a.on{color:var(--brand);font-weight:700}
+.bottom-tabs a .ic{font-size:18px}
+.hide-rail .rail{display:none!important}
+@media(max-width:1279px){.app{--rail-w:0px!important}.app.rail-on{--rail-w:0px!important}.rail-toggle{display:none!important}}
+@media(max-width:1000px){.kpis{grid-template-columns:1fr}.cols{grid-template-columns:1fr}}
+@media(max-width:767px){
+  .app{grid-template-columns:1fr;grid-template-rows:48px 1fr;padding-bottom:56px}
+  nav.side-nav{display:none}
+  .bottom-tabs{display:flex}
+  main{grid-column:1;padding:16px 14px 72px}
+  .gsearch{width:120px;font-size:12px}
+  .charts{grid-template-columns:1fr}
+  .who span{display:none}
+}
+@media(min-width:768px){.bottom-tabs{display:none!important}}
+@media(min-width:1280px){.rail-toggle{display:inline-flex}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><i>T</i> Triglav 360 <span style="font-weight:400;opacity:.85">· Prodajna platforma</span></div>
+    <input type="search" class="gsearch" id="globalQ" placeholder="Iskanje nalog in strank" aria-label="Globalno iskanje">
+    <div class="mode-toggle hide-mobile" id="modeToggle" hidden>
+      <button type="button" data-mode="office">V pisarni</button>
+      <button type="button" data-mode="field">Na terenu</button>
+    </div>
+    <div class="spacer"></div>
+    <label class="demo" title="Samo za predstavitev"><input type="checkbox" id="bigT"> Demo: veliko podatkov</label>
+    <label class="peer-tog" title="Primerjava z vrstniki (demo)"><input type="checkbox" id="peerT"> Prikaži primerjavo</label>
+    <div class="roles" id="roles" aria-label="Vloga (samo za demo)">
+      <button type="button" data-r="zastopnik" class="on">Zastopnik</button>
+      <button type="button" data-r="komercialist">Komercialist</button>
+      <button type="button" data-r="vodja">Vodja</button>
+    </div>
+    <button type="button" class="rail-toggle" id="railBtn" aria-label="Desni panel">Panel</button>
+    <div class="who"><span id="whoName"></span><div class="avatar" id="whoAv"></div></div>
+  </header>
+
+  <nav class="side-nav" id="sideNav">
+    <h6>Delo</h6>
+    <a href="#" data-nav="mojdan"><span class="ic">▣</span> Moj dan</a>
+    <a href="#" data-nav="naloge"><span class="ic">☰</span> <span id="navList">Moje prodajne naloge</span></a>
+    <a href="#" data-nav="koledar"><span class="ic">▦</span> Koledar</a>
+    <a href="#" data-nav="stranke"><span class="ic">◎</span> Stranke</a>
+    <a href="#" data-nav="skode" id="navSkode"><span class="ic">⚑</span> Škode <span class="badge navbadge" id="navSkodeN">3</span></a>
+    <a href="#" data-nav="analitika"><span class="ic">◔</span> Analitika</a>
+    <h6>Bližnjice</h6>
+    <a href="#" data-nav="short" data-short="eKampus"><span class="ic">↗</span> eKampus</a>
+    <a href="#" data-nav="short" data-short="Sklepalnik"><span class="ic">↗</span> Sklepalnik</a>
+  </nav>
+
+  <main><div class="wrap" id="view"></div></main>
+
+  <aside class="rail" id="rightRail" aria-label="Hitre informacije">
+    <div class="rail-head"><b style="font-size:13px">Hitre informacije</b><button type="button" class="btn ghost sm" id="railClose">✕</button></div>
+    <div id="railBody"></div>
+  </aside>
+</div>
+
+<nav class="bottom-tabs" id="bottomNav" aria-label="Glavna navigacija"></nav>
+
+<div class="drawer-ov" id="drawerOv" aria-hidden="true">
+  <div class="drawer" role="dialog" aria-labelledby="drawerTitle">
+    <header><div><h2 id="drawerTitle">Stranka 360</h2><span id="drawerSub" style="font-size:12px;color:var(--t3)"></span></div><button type="button" class="btn ghost sm" id="drawerX" aria-label="Zapri">✕</button></header>
+    <div class="tabs" id="drawerTabs"></div>
+    <div class="dbody" id="drawerBody"></div>
+  </div>
+</div>
+
+<div class="ov" id="callOv">
+  <div class="modal">
+    <header><div><b id="cmName">Klic</b><span id="cmSub"></span></div><button class="btn ghost sm" id="cmX" aria-label="Zapri">✕</button></header>
+    <div class="bd">
+      <div class="opts" id="cmOpts">
+        <label><input type="radio" name="izid" value="zainteresirana">Zainteresirana</label>
+        <label><input type="radio" name="izid" value="nedosegljiva">Nedosegljiva</label>
+        <label><input type="radio" name="izid" value="pozneje">Pokliči pozneje</label>
+        <label><input type="radio" name="izid" value="ni">Ni zainteresirana</label>
+      </div>
+      <div class="fld" id="cmNext"><span>Naslednji korak (neobvezno)</span><input type="date" id="cmDate"><small>Če ne vpišeš, ostane rok iz playbooka.</small></div>
+      <div class="fld"><span>Komentar (neobvezno)</span><textarea id="cmNote" rows="2"></textarea></div>
+    </div>
+    <div class="ft"><button class="btn" id="cmCancel">Prekliči</button><button class="btn pri" id="cmSave" disabled>Shrani</button></div>
+  </div>
+</div>
+<div class="ov" id="visitOv">
+  <div class="modal">
+    <header><div><b id="visitTitle">Obisk v teku</b><span id="visitSub"></span></div><button type="button" class="btn ghost sm" id="visitX" aria-label="Zapri">✕</button></header>
+    <div class="bd">
+      <p style="margin:0 0 12px;font-size:13px;color:var(--t2)">Zabeleži potek obiska pri stranki (demo).</p>
+      <div class="opts" id="visitOpts">
+        <label><input type="radio" name="visit" value="done">Obisk opravljen</label>
+        <label><input type="radio" name="visit" value="reschedule">Prestavi termin</label>
+        <label><input type="radio" name="visit" value="noshow">Stranka ni bila doma</label>
+      </div>
+      <div class="fld"><span>Opomba</span><textarea id="visitNote" rows="2"></textarea></div>
+    </div>
+    <div class="ft"><button type="button" class="btn" id="visitCancel">Prekliči</button><button type="button" class="btn pri" id="visitSave" disabled>Shrani</button></div>
+  </div>
+</div>
+<div class="ov" id="newTaskOv">
+  <div class="modal">
+    <header><div><b>Nova prodajna naloga</b><span>Dodaj na desko (demo)</span></div><button type="button" class="btn ghost sm" id="newX" aria-label="Zapri">✕</button></header>
+    <div class="bd">
+      <div class="fld"><span>Stranka</span><input type="text" id="newWho" placeholder="Ime stranke"></div>
+      <div class="fld"><span>Vrsta</span><select id="newPr" class="sortsel" style="width:100%;padding:6px 8px"></select></div>
+      <div class="fld"><span>Kratki opis</span><input type="text" id="newWhat" placeholder="npr. prvi kontakt"></div>
+      <div class="fld"><span>Faza</span><select id="newPh" class="sortsel" style="width:100%;padding:6px 8px"></select></div>
+    </div>
+    <div class="ft"><button type="button" class="btn" id="newCancel">Prekliči</button><button type="button" class="btn pri" id="newSave">Dodaj nalogo</button></div>
+  </div>
+</div>
+<div class="ov" id="predOv">
+  <div class="modal">
+    <header><div><b>Predodeli naloge</b><span id="predSub"></span></div><button type="button" class="btn ghost sm" id="predX" aria-label="Zapri">✕</button></header>
+    <div class="bd">
+      <div class="fld"><span>Naloge dodeli</span><select id="predTo" class="sortsel" style="width:100%;padding:6px 8px"><option>Marko Kovač</option><option>Tina Potočnik</option><option>Janja Mlakar</option></select></div>
+      <div class="fld"><span>Opomba</span><textarea id="predNote" rows="2" placeholder="Navodilo za nadomeščanje"></textarea></div>
+    </div>
+    <div class="ft"><button type="button" class="btn" id="predCancel">Prekliči</button><button type="button" class="btn pri" id="predSave">Predodeli</button></div>
+  </div>
+</div>
+<div id="toasts"></div>
+
+<script>
+/* ===== PRIMER PODATKOV (prototip) ===== */
+const DAYF = 24/30;   // 24. dan od 30
+const ROLES = {
+  zastopnik:{ name:'Marko Kovač', role:'Zastopnik · PE Ljubljana', av:'MK', navList:'Moje prodajne naloge', title:'Moj dan', date:'torek, 24. 11. 2026', taskTitle:'Moje prodajne naloge', boardTitle:'Ostale prodajne naloge po fazah' },
+  komercialist:{ name:'Aleš Furlan', role:'Komercialist · pravne osebe', av:'AF', navList:'Moje priložnosti', title:'Moj dan', date:'torek, 24. 11. 2026', taskTitle:'Moje priložnosti', boardTitle:'Ostale priložnosti po fazah' },
+  vodja:{ name:'Nina Golob', role:'Vodja ekipe zastopnikov · PE Ljubljana', av:'NG', navList:'Prodajne naloge ekipe', title:'Moj dan vodje', date:'torek, 24. 11. 2026' }
+};
+const PHASES = { zastopnik:['Dodeljena','Kontaktirana','Ponudba'], komercialist:['Kvalifikacija','Ponudba','Pogajanja','Sklepanje'] };
+const PT=['Avto','Premoženje','Življenje','Zdravje','Pokojnine'];
+/* st: zastoj | prvi (brez prvega kontakta) | danes (rok danes) | brez (brez aktivnosti nad 7 dni) · kt: klic | sestanek | opravilo */
+const ST_FILTERS=[['vse','Vse'],['zastoj','V zastoju'],['prvi','Brez prvega kontakta'],['danes','Rok danes'],['brez','Brez aktivnosti']];
+const KT_FILTERS=[['klic','Klici','☎'],['sestanek','Sestanki','⊕'],['opravilo','Opravila','☷']];
+
+const DATA = {
+ zastopnik:{
+  kpis:[
+   {lab:'Realizacija premije', kind:'pace', unit:'eur', actual:6200, plan:7500, split:[['Avto',2900],['Premoženje',1500],['Življenje',1100],['Zdravje',400],['Pokojnine',300]], peers:{rank:4, of:12, avg:5800, top:7200, scope:'zastopnikov v PE'}},
+   {lab:'Pipeline', kind:'level', unit:'eur', actual:4870, plan:4500, pipeline:true, peers:{rank:6, of:12, avg:4900, top:6800, scope:'zastopnikov v PE'}},
+   {lab:'Priporočeni popust', tag:'definicija se potrdi', kind:'level', unit:'pct', actual:68, plan:80, scale:100, peers:{rank:9, of:12, avg:74, top:85, scope:'zastopnikov v PE'}}
+  ],
+  actions:[
+   {id:'unsigned', t:'Nepodpisani posli', s:'ponudba oddana, polica ni podpisana', items:[
+     {m:'Jože Kos · avtomobilsko zavarovanje', s:'Ponudba oddana 20. 11. · 4 dni brez podpisa', b:'Odpri v sklepalniku'},
+     {m:'Maja Rebolj · zavarovanje doma', s:'Ponudba oddana 23. 11. · 1 dan brez podpisa', b:'Odpri v sklepalniku'},
+     {m:'Franc Zupan · nezgodno zavarovanje', s:'Ponudba oddana 17. 11. · 7 dni brez podpisa', b:'Odpri v sklepalniku'}]},
+   {id:'discount', t:'Odobren popust', s:'vodja je odobril, nadaljuj ponudbo', items:[
+     {m:'Peter Gorenc · avtomobilsko zavarovanje', s:'Odobren popust 12 % · danes 8:55', b:'Nadaljuj ponudbo'},
+     {m:'Bojan Zorko · zavarovanje doma', s:'Odobren popust 7 % · včeraj', b:'Nadaljuj ponudbo'}]},
+   {id:'risk', t:'Prevzem rizika zaključen', s:'odgovor underwritinga je prišel', items:[
+     {m:'Aleksander Hribar · avtomobilsko zavarovanje (kasko)', s:'Prevzem rizika zaključen danes 10:05 · pogoji potrjeni', b:'Nadaljuj ponudbo'},
+     {m:'Nataša Vovk · nezgodno zavarovanje', s:'Prevzem rizika zaključen včeraj · z doplačilom 8 %', b:'Preglej pogoje'}]},
+   {id:'remedy', t:'Zahtevek zaključen', s:'zaledna služba (Remedy)', items:[
+     {m:'Marjeta Lesjak · sprememba kritja', s:'Zahtevek zaključen danes 9:10', b:'Odpri stranko'}]}
+  ],
+  tasks:[
+   {ty:'call', kt:'klic', st:['zastoj'], ph:'Dodeljena', pr:'Avto', who:'Ana Horvat', what:'pokliči (winback)', when:'4 dni čez rok', tone:'late', b:'Pokliči', sub:'3. poskus · predlagan čas 8:30–10:00', flag:'late'},
+   {ty:'call', kt:'klic', st:['zastoj'], ph:'Kontaktirana', pr:'Življenje', who:'Bojan Zorko', what:'pokliči (navzkrižna prodaja)', when:'1 dan čez prag', tone:'late', b:'Pokliči', sub:'6 dni brez napredka', flag:'late'},
+   {ty:'call', kt:'klic', st:['danes'], ph:'Dodeljena', pr:'Avto', who:'Tadej Erjavec', what:'pokliči (winback)', when:'danes', tone:'today', b:'Pokliči', sub:'rok danes'},
+   {ty:'renew', kt:'sestanek', st:['danes'], ph:'Kontaktirana', pr:'Premoženje', who:'Marjeta Lesjak', what:'obnova zavarovanja doma', when:'sestanek 9:30', tone:'today', b:'Obnovi', sub:'polica poteče 18. 12.'},
+   {ty:'call', kt:'klic', st:['prvi'], ph:'Dodeljena', pr:'Življenje', who:'Irena Rozman', what:'prvi kontakt', when:'do 26. 11.', tone:'soon'},
+   {ty:'call', kt:'klic', st:['prvi'], ph:'Dodeljena', pr:'Zdravje', who:'Luka Petek', what:'prvi kontakt', when:'do 30. 11.', tone:'soon'},
+   {ty:'call', kt:'klic', st:['prvi'], ph:'Dodeljena', pr:'Pokojnine', who:'Nina Cerar', what:'prvi kontakt', when:'do 1. 12.', tone:'soon'},
+   {ty:'call', kt:'klic', st:['prvi'], ph:'Dodeljena', pr:'Avto', who:'Rok Mavri', what:'prvi kontakt', when:'do 2. 12.', tone:'soon'},
+   {ty:'call', kt:'klic', st:[], ph:'Kontaktirana', pr:'Avto', who:'Simona Kern', what:'pogovor s stranko', when:'27. 11.', tone:'soon'},
+   {ty:'renew', kt:'opravilo', st:[], ph:'Kontaktirana', pr:'Avto', who:'Milan Pavlin', what:'obnova avta', when:'brez koraka', tone:'warn', flag:'warn', b:'Obnovi'},
+   {ty:'call', kt:'klic', st:[], ph:'Kontaktirana', pr:'Premoženje', who:'Vesna Kralj', what:'pogovor s stranko', when:'1. 12.', tone:'soon'},
+   {ty:'task', kt:'opravilo', st:['brez'], ph:'Ponudba', pr:'Življenje', who:'Damjan Kuhar', what:'sledi ponudbi', when:'8 dni brez stika', tone:'today', flag:'warn'},
+   {ty:'task', kt:'opravilo', st:[], ph:'Ponudba', pr:'Pokojnine', who:'Jana Oblak', what:'ponudba oddana', when:'21. 11.', tone:'soon'},
+   {ty:'task', kt:'opravilo', st:[], ph:'Ponudba', pr:'Avto', who:'Peter Dolenc', what:'ponudba oddana', when:'19. 11.', tone:'soon'},
+   {ty:'task', kt:'opravilo', st:[], ph:'Ponudba', pr:'Premoženje', who:'Eva Kos', what:'ponudba oddana', when:'23. 11.', tone:'soon'}
+  ],
+  slots:[{t:'9:30',m:'Marjeta Lesjak',s:'sestanek · obnova doma'},{t:'14:00',m:'Peter Gorenc',s:'sestanek · pregled zavarovanj'},{t:'16:00',m:'Simona Kern',s:'klic · winback'}],
+  claims:[
+   {c:'Jože Kos', t:'Avto · trk', s:'Manjka dokumentacija', att:1, d:'6 dni'},
+   {c:'Maja Rebolj', t:'Dom · vodna škoda', s:'Čaka na stranko', att:1, d:'9 dni'},
+   {c:'Franc Zupan', t:'Nezgoda', s:'Zahtevek zavrnjen', att:1, d:'1 dan'},
+   {c:'Peter Gorenc', t:'Avto · steklo', s:'V obravnavi', att:0, d:'2 dni'},
+   {c:'Marjeta Lesjak', t:'Dom · vlom', s:'Cenitev dogovorjena', att:0, d:'4 dni'},
+   {c:'Simona Kern', t:'Avto · trk', s:'Izplačilo v teku', att:0, d:'5 dni'},
+   {c:'Bojan Zorko', t:'Dom · strela', s:'V obravnavi', att:0, d:'3 dni'}
+  ]
+ },
+ komercialist:{
+  kpis:[
+   {lab:'Realizacija premije', kind:'pace', unit:'mio', actual:0.23, plan:0.32, split:[['Avto',0.11],['Premoženje',0.09],['Življenje',0.01],['Zdravje',0.01],['Pokojnine',0.01]], extra:'kumulativa leta 1,12 mio €', peers:{rank:5, of:8, avg:0.25, top:0.34, scope:'komercialistov v regiji'}},
+   {lab:'Pipeline', kind:'level', unit:'mio', actual:1.8, plan:1.5, pipeline:true, extra:'0,27 mio € z zaključkom v novembru', peers:{rank:2, of:8, avg:1.3, top:1.7, scope:'komercialistov v regiji'}},
+   {lab:'Priporočeni popust', pending:true, val:'Ni v prvi različici', sub:'Za komercialiste KPI ni bil omenjen na delavnici. Potrdi, ali velja in kako se računa.'}
+  ],
+  actions:[
+   {id:'risk', t:'Prevzem rizika zaključen', s:'odgovor underwritinga je prišel', items:[
+     {m:'ABC d.o.o. · premoženje in vozni park · 85.000 €', s:'Odgovor prispel danes · poslano 18. 11.', b:'Uskladi pogoje'}]},
+   {id:'discount', t:'Odobren popust', s:'vodja je odobril', items:[
+     {m:'Mlekarna Polje d.o.o. · 210.000 €', s:'Odobren popust 5 % · včeraj', b:'Nadaljuj ponudbo'}]},
+   {id:'unsigned', t:'Nepodpisani posli', s:'sklepanje pogodbe', items:[
+     {m:'Prevozi Lipnik d.o.o. · 270.000 €', s:'Sklepanje pogodbe 22 dni · manjka potrjen odločevalec', b:'Odpri priložnost'}]}
+  ],
+  tasks:[
+   {ty:'meet', kt:'sestanek', st:['zastoj'], ph:'Kvalifikacija', pr:'Premoženje', who:'Gradbeništvo Kocjan d.o.o.', what:'sestanek v Teams 14:00', when:'5 dni čez prag', tone:'late', b:'Pridruži se', sub:'320.000 € · kvalifikacija', flag:'late'},
+   {ty:'call', kt:'klic', st:['zastoj'], ph:'Ponudba', pr:'Avto', who:'Mlekarna Polje d.o.o.', what:'klic 16:00 · odločitev o ponudbi', when:'4 dni čez prag', tone:'late', b:'Pokliči', sub:'210.000 € · ponudba', flag:'late'},
+   {ty:'task', kt:'opravilo', st:['zastoj'], ph:'Sklepanje', pr:'Avto', who:'Prevozi Lipnik d.o.o.', what:'potrdi odločevalca', when:'1 dan čez prag', tone:'late', sub:'270.000 € · sklepanje pogodbe', flag:'late'},
+   {ty:'meet', kt:'sestanek', st:['danes'], ph:'Pogajanja', pr:'Premoženje', who:'Les-Inženiring d.o.o.', what:'sestanek pri stranki 10:00', when:'danes', tone:'today', sub:'140.000 € · pogajanja'},
+   {ty:'call', kt:'klic', st:['danes'], ph:'Ponudba', pr:'Zdravje', who:'Kovinarstvo Rupnik d.o.o.', what:'sledi ponudbi', when:'danes', tone:'today', b:'Pokliči', sub:'180.000 € · ponudba oddana 13. 11.'},
+   {ty:'task', kt:'opravilo', st:['danes'], ph:'Kvalifikacija', pr:'Premoženje', who:'Pekarna Strnad d.o.o.', what:'kvalificiraj priložnost', when:'danes', tone:'today', sub:'95.000 €'},
+   {ty:'task', kt:'opravilo', st:[], ph:'Kvalifikacija', pr:'Pokojnine', who:'Tehnoplus d.o.o.', what:'potrebe', when:'do 2. 12.', tone:'soon'},
+   {ty:'task', kt:'sestanek', st:[], ph:'Kvalifikacija', pr:'Življenje', who:'Elektro Zaplotnik d.o.o.', what:'sestanek', when:'3. 12.', tone:'soon'},
+   {ty:'call', kt:'klic', st:['brez'], ph:'Ponudba', pr:'Avto', who:'Tiskarna Grafis d.o.o.', what:'ponovni stik', when:'16 dni brez stika', tone:'late', flag:'late'},
+   {ty:'task', kt:'opravilo', st:[], ph:'Pogajanja', pr:'Avto', who:'ABC d.o.o.', what:'pogoji', when:'čaka odgovor', tone:'soon'}
+  ],
+  slots:[{t:'10:00',m:'Les-Inženiring d.o.o.',s:'sestanek pri stranki'},{t:'14:00',m:'Gradbeništvo Kocjan',s:'Teams · potreba in odločevalec'},{t:'16:00',m:'Mlekarna Polje',s:'klic · odločitev o ponudbi'}],
+  claims:null
+ },
+ vodja:{
+  kpis:[
+   {lab:'Realizacija ekipe', kind:'pace', unit:'eur', actual:31400, plan:40000, split:[['Avto',14800],['Premoženje',7900],['Življenje',5100],['Zdravje',1900],['Pokojnine',1700]], extra:'6 zastopnikov', peers:{rank:3, of:5, avg:30100, top:36000, scope:'ekip v regiji'}},
+   {lab:'Pipeline ekipe', kind:'level', unit:'eur', actual:21300, plan:20000, pipeline:true, funnelStatic:[['Dodeljena',22],['Kontaktirana',14],['Ponudba',38]], note:'74 odprtih nalog · 38 v fazi Ponudba', peers:{rank:2, of:5, avg:18400, top:22000, scope:'ekip v regiji'}},
+   {lab:'Priporočeni popust', tag:'definicija se potrdi', kind:'level', unit:'pct', actual:71, plan:80, scale:100, peers:{rank:3, of:5, avg:70, top:78, scope:'ekip v regiji'}}
+  ],
+  actions:null,
+  decisions:[
+   {m:'Popust 12 % · Peter Gorenc', s:'Marko Kovač · avtomobilsko zavarovanje · 1.240 €', sla:'SLA še 3 h 10 min'},
+   {m:'Popust 15 % · Vesna Bregar', s:'Tina Potočnik · zavarovanje doma · 860 €', sla:'SLA še 5 h 40 min'},
+   {m:'Prevzem rizika · Avtohiša Medved', s:'Gregor Bizjak · vozni park · 14.800 € (blizu limita 15.000 €)', sla:'SLA še 1 dan'}
+  ],
+  alerts:[
+   {tone:'late', tag:'zastoj', m:'Prodajne naloge v zastoju: 4', s:'2 zadnji stopnji eskalacije jutri', b:'Odpri zastoje'},
+   {tone:'ok', tag:'pozitivno', m:'Janja Mlakar je presegla cilj za 12 %', s:'Realizacija 8.400 € od 7.500 €', b:'Odpri'},
+   {tone:'today', tag:'obvestilo', m:'Nadomeščanje: Tina Potočnik je jutri na dopustu', s:'Prenesi 6 odprtih nalog', b:'Predodeli'}
+  ],
+  tasks:[], slots:[], claims:null
+ }
+};
+
+/* ===== GENERATOR: veliko podatkov (samo za demo) ===== */
+function rng(seed){return()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296}}
+const FN=['Ana','Marko','Maja','Luka','Nina','Jure','Eva','Rok','Tina','Matej','Petra','Andrej','Sara','Gregor','Katja','Blaž','Mojca','Žiga','Urša','Miha'];
+const LN=['Novak','Horvat','Kovačič','Krajnc','Zupančič','Potočnik','Mlakar','Vidmar','Kos','Golob','Turk','Bizjak','Kralj','Korošec','Hribar','Oblak','Kavčič','Pirc','Mali','Rozman'];
+const CP=['Kovinar','Gradnje','Prevozi','Les','Agro','Elektro','Tehno','Grafis','Vino','Pekarna'];
+const PRODS=['avtomobilsko zavarovanje','zavarovanje doma','nezgodno zavarovanje','potovalno zavarovanje','življenjsko zavarovanje'];
+const WHENS=['danes','včeraj','pred 2 dnevoma'];
+const pad=n=>String(n);
+function dateBack(n){const d=24-n;return d<=0?(31+d)+'. 10.':d+'. 11.'}
+function dateFwd(n){const d=24+n;return d>30?(d-30)+'. 12.':d+'. 11.'}
+function genTasks(r,n,seed){
+  const R=rng(seed), pick=a=>a[Math.floor(R()*a.length)], ph=PHASES[r], out=[];
+  const what={
+    klic:{Dodeljena:'prvi kontakt',Kontaktirana:'pogovor s stranko',Ponudba:'sledi ponudbi',Kvalifikacija:'klic · potrebe',Pogajanja:'klic · pogoji',Sklepanje:'klic · podpis'},
+    sestanek:{Dodeljena:'sestanek',Kontaktirana:'sestanek',Ponudba:'sestanek · ponudba',Kvalifikacija:'sestanek · potrebe',Pogajanja:'sestanek · pogajanja',Sklepanje:'sestanek · podpis'},
+    opravilo:{Dodeljena:'dopolni podatke',Kontaktirana:'pošlji gradivo',Ponudba:'ponudba oddana',Kvalifikacija:'pripravi potrebe',Pogajanja:'uskladi pogoje',Sklepanje:'zbiranje dokumentov'}};
+  for(let i=0;i<n;i++){
+    const p=ph[Math.floor(R()*ph.length)], x=R(), y=R();
+    let st=[]; if(x<.07)st=['zastoj']; else if(x<.18)st=['danes']; else if(p==='Dodeljena'&&x<.42)st=['prvi']; else if(x>.95)st=['brez'];
+    const kt=y<.68?'klic':y<.78?'sestanek':'opravilo';
+    const z=R(), prd=z<.45?'Avto':z<.70?'Premoženje':z<.84?'Življenje':z<.92?'Zdravje':'Pokojnine';
+    const who=r==='komercialist'?pick(CP)+' '+pick(LN)+' d.o.o.':pick(FN)+' '+pick(LN);
+    let when,tone,flag='';
+    if(st[0]==='zastoj'){const n=1+Math.floor(R()*6);when=n+(n===1?' dan':' dni')+' čez prag';tone='late';flag='late'}
+    else if(st[0]==='danes'){when='danes';tone='today'}
+    else if(st[0]==='brez'){when=(8+Math.floor(R()*10))+' dni brez stika';tone='late';flag='warn'}
+    else {when=(st[0]==='prvi'?'do ':'')+dateFwd(1+Math.floor(R()*10));tone='soon'}
+    const sub=r==='komercialist'?(40+Math.floor(R()*280))+'.000 € · '+p.toLowerCase():'';
+    out.push({pr:prd,ty:kt==='klic'?'call':kt==='sestanek'?'meet':'task',kt,st,ph:p,who,what:what[kt][p],when,tone,flag,sub});
+  }
+  return out;
+}
+function genActions(r,seed){
+  const R=rng(seed), pick=a=>a[Math.floor(R()*a.length)];
+  const person=()=>pick(FN)+' '+pick(LN), comp=()=>pick(CP)+' '+pick(LN)+' d.o.o.', val=()=>(30+Math.floor(R()*250))+'.000 €';
+  const mk=(n,fn)=>{const a=[];for(let i=0;i<n;i++)a.push(fn(i,Math.max(1,14-Math.floor(i*14/n))));return a};
+  if(r==='zastopnik') return [
+    {id:'unsigned',t:'Nepodpisani posli',s:'ponudba oddana, polica ni podpisana',items:mk(38,(i,d)=>({m:person()+' · '+pick(PRODS),s:'Ponudba oddana '+dateBack(d)+' · '+d+(d===1?' dan':' dni')+' brez podpisa',b:'Odpri v sklepalniku'}))},
+    {id:'discount',t:'Odobren popust',s:'vodja je odobril, nadaljuj ponudbo',items:mk(11,i=>({m:person()+' · '+pick(PRODS),s:'Odobren popust '+(5+Math.floor(R()*10))+' % · '+pick(WHENS),b:'Nadaljuj ponudbo'}))},
+    {id:'risk',t:'Prevzem rizika zaključen',s:'odgovor underwritinga je prišel',items:mk(9,i=>({m:person()+' · '+pick(PRODS),s:'Prevzem rizika zaključen '+pick(WHENS)+(R()<.4?' · z doplačilom '+(3+Math.floor(R()*9))+' %':' · pogoji potrjeni'),b:'Preglej pogoje'}))},
+    {id:'remedy',t:'Zahtevek zaključen',s:'zaledna služba (Remedy)',items:mk(6,i=>({m:person()+' · sprememba kritja',s:'Zahtevek zaključen '+pick(WHENS),b:'Odpri stranko'}))}];
+  return [
+    {id:'risk',t:'Prevzem rizika zaključen',s:'odgovor underwritinga je prišel',items:mk(4,i=>({m:comp()+' · '+val(),s:'Odgovor prispel '+pick(WHENS),b:'Uskladi pogoje'}))},
+    {id:'discount',t:'Odobren popust',s:'vodja je odobril',items:mk(3,i=>({m:comp()+' · '+val(),s:'Odobren popust '+(3+Math.floor(R()*6))+' % · '+pick(WHENS),b:'Nadaljuj ponudbo'}))},
+    {id:'unsigned',t:'Nepodpisani posli',s:'sklepanje pogodbe',items:mk(9,(i,d)=>({m:comp()+' · '+val(),s:'Sklepanje pogodbe '+(d+8)+' dni · '+pick(['čaka podpis','manjka potrjen odločevalec','manjka zavarovalna vsota']),b:'Odpri priložnost'}))}];
+}
+function genClaims(seed){
+  const R=rng(seed), pick=a=>a[Math.floor(R()*a.length)], out=[];
+  const T=['Avto · trk','Avto · steklo','Dom · vodna škoda','Dom · vlom','Nezgoda','Potovanje'];
+  for(let i=0;i<46;i++){const att=i<11?1:0;
+    out.push({c:pick(FN)+' '+pick(LN),t:pick(T),s:att?pick(['Manjka dokumentacija','Čaka na stranko','Zahtevek zavrnjen']):pick(['V obravnavi','Cenitev dogovorjena','Izplačilo v teku']),att,d:(1+Math.floor(R()*20))+' dni'})}
+  return out;
+}
+const BIGD={
+  zastopnik:{tasks:DATA.zastopnik.tasks.concat(genTasks('zastopnik',237,7)),actions:genActions('zastopnik',3),claims:genClaims(5)},
+  komercialist:{tasks:DATA.komercialist.tasks.concat(genTasks('komercialist',52,11)),actions:genActions('komercialist',4),claims:null},
+  vodja:{tasks:[],actions:null,claims:null}
+};
+
+/* ===== STANJE ===== */
+const state={
+  screen:'mojdan',
+  role:'zastopnik',
+  big:false,
+  officeMode:true,
+  showPeer:localStorage.getItem('triglav-peer')==='1',
+  rightOpen:true,
+  drawerName:null,
+  drawerTab:'pregled',
+  calMode:'dan',
+  anaTab:'moji',
+  anaPeriod:'mesec',
+  modal:null,
+  openAct:null,actAll:false,skAll:false,skAtt:false,
+  fSt:'vse',fKt:null,fPh:null,q:'',view:'faze',listN:15,prioN:5,sortBy:'prio',
+  fPr:new Set(),prOpen:false,splitOpen:false,
+  keepFocus:false,predAlertIdx:null,visitClient:null,
+  addedTasks:{zastopnik:[],komercialist:[],vodja:[]}
+};
+const openPh=new Set(), done=new Set();
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ICON={call:'☎',meet:'⊕',task:'✓',renew:'↻'};
+const TK=()=>(state.big?BIGD[state.role].tasks:DATA[state.role].tasks).concat(state.addedTasks[state.role]);
+const AC=()=>state.big?BIGD[state.role].actions:DATA[state.role].actions;
+const CL=()=>state.big?BIGD[state.role].claims:DATA[state.role].claims;
+const key=i=>state.role+(state.big?'B':'')+'t'+i;
+const akey=(id,i)=>state.role+(state.big?'B':'')+id+i;
+const clientLink=n=>`<button type="button" class="lnk-client" data-client="${esc(n)}">${esc(n)}</button>`;
+const FIELD_VISITS=[
+  {who:'Marjeta Lesjak',what:'Obnova zavarovanja doma',when:'09:30',done:1},
+  {who:'Peter Gorenc',what:'Sestanek · pregled zavarovanj',when:'14:00',done:0},
+  {who:'Simona Kern',what:'Klic · winback',when:'16:00',done:0}
+];
+const TEAM=['Marko Kovač','Tina Potočnik','Janja Mlakar','Gregor Bizjak'];
+function client360(name){
+  const tasks=openTasks().filter(t=>t.who===name);
+  const pr=tasks[0]?.pr||'Avto';
+  return {
+    name,segment:name.includes('d.o.o.')?'Pravna oseba':'Zasebnik',pr,
+    premija:name.includes('d.o.o.')?'85.000 €':'1.240 €',
+    contact:'+386 41 *** ***',police:[{n:'TP-'+name.slice(0,3).toUpperCase()+'-01',t:pr,s:'Aktivna'}],
+    ponudbe:tasks.length?[{t:tasks[0].what,d:'24. 11.'}]:[{t:'Brez odprte ponudbe',d:'—'}],
+    skode:CL()?.filter(c=>c.c===name).map(c=>({t:c.t,s:c.s}))||[],
+    aktivnosti:[{t:'Zadnji stik',d:'20. 11.'},{t:'Klic iz playbooka',d:'18. 11.'}]
+  };
+}
+const btnLabel=t=>t.b||(t.kt==='klic'?'Pokliči':'Odpri');
+const isPrio=t=>t.st.includes('zastoj')||t.st.includes('danes');
+const rank=t=>t.st.includes('zastoj')?0:t.st.includes('danes')?1:t.st.includes('prvi')?2:t.st.includes('brez')?3:4;
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;$('#toasts').appendChild(e);setTimeout(()=>e.remove(),3200)}
+function resetFilters(){state.openAct=null;state.actAll=false;state.skAll=false;state.skAtt=false;state.fSt='vse';state.fKt=null;state.fPh=null;state.q='';state.view='faze';state.listN=15;state.prioN=5;state.sortBy='prio';openPh.clear();state.fPr.clear();state.prOpen=false;state.splitOpen=false}
+function resetUi(){resetFilters();state.screen='mojdan';state.drawerName=null;state.modal=null}
+function openDrawer(name){state.drawerName=name;state.drawerTab='pregled';syncOverlays()}
+function closeDrawer(){state.drawerName=null;syncOverlays()}
+function syncOverlays(){
+  $('#drawerOv').classList.toggle('open',!!state.drawerName);
+  $('#callOv').classList.toggle('open',state.modal==='call');
+  $('#visitOv').classList.toggle('open',state.modal==='visit');
+  $('#newTaskOv').classList.toggle('open',state.modal==='newTask');
+  $('#predOv').classList.toggle('open',state.modal==='predodeli');
+  renderDrawer();
+}
+function anyOverlay(){return state.drawerName||state.modal}
+function closeAllOverlays(){closeDrawer();state.modal=null;callIdx=null;syncOverlays()}
+function openTasks(){return TK().map((t,i)=>({...t,i})).filter(t=>!done.has(key(t.i)))}
+function matches(t,o){
+  if(o.st&&o.st!=='vse'&&!t.st.includes(o.st))return false;
+  if(o.kt&&t.kt!==o.kt)return false;
+  if(o.ph&&t.ph!==o.ph)return false;
+  if(o.pr&&o.pr.size&&!o.pr.has(t.pr))return false;
+  if(o.q&&!(t.who+' '+t.what).toLowerCase().includes(o.q))return false;
+  return true;
+}
+const capN=n=>n>99?'99+':n;
+
+/* ===== KPI ===== */
+const thou=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+function fmt(n,u){ if(u==='eur')return thou(n)+' €'; if(u==='mio')return n.toFixed(2).replace('.',',')+' mio €'; return Math.round(n)+' %'; }
+function fmtDiff(n,u){ return u==='pct'?(Math.round(n)+' o. t.'):fmt(n,u); }
+function kpiStatus(k){
+  const ratio=k.kind==='pace'?k.actual/(k.plan*DAYF):k.actual/k.plan;
+  if(ratio>=1.1)return{c:'ok',t:'Nad planom'};
+  if(ratio>=1)return{c:'ok',t:'Na planu'};
+  if(ratio>=0.85)return{c:'warn',t:'Rahlo pod planom'};
+  return{c:'bad',t:'Pod planom'};
+}
+function kpiHtml(k){
+  if(k.pending) return `<div class="kpi pending"><div class="lab"><span>${esc(k.lab)}</span><span class="tag">čaka potrditev</span></div><div class="valrow"><div class="val">${esc(k.val)}</div></div><div class="sub">${esc(k.sub)}</div></div>`;
+  if(state.big&&k.pipeline&&k.unit==='eur'&&state.role==='zastopnik') k={...k,actual:k.actual*12,plan:k.plan*12,peers:{...k.peers,avg:k.peers.avg*12,top:k.peers.top*12}};
+  const st=kpiStatus(k);
+  let sub,fill,mark,msg;
+  if(k.kind==='pace'){
+    sub=`cilj ${fmt(k.plan,k.unit)} · do danes pričakovano ${fmt(k.plan*DAYF,k.unit)}`+(k.extra?' · '+k.extra:'');
+    fill=Math.min(k.actual/k.plan,1)*100; mark=DAYF*100;
+    msg=k.actual<k.plan?`Do cilja manjka še ${fmt(k.plan-k.actual,k.unit)}`:'Cilj dosežen';
+  } else {
+    const sc=k.scale||Math.max(k.actual,k.plan)*1.2;
+    fill=Math.min(k.actual/sc,1)*100; mark=k.plan/sc*100;
+    msg=k.actual<k.plan?`Do plana manjka ${fmtDiff(k.plan-k.actual,k.unit)}`:`Plan presežen za ${fmtDiff(k.actual-k.plan,k.unit)}`;
+    sub=(k.unit==='pct'?'ponudb znotraj priporočenega popusta · ':'')+`plan ${fmt(k.plan,k.unit)}`+(k.extra?' · '+k.extra:'');
+  }
+  let funnel='';
+  if(k.pipeline){
+    let f;
+    if(k.funnelStatic){f=k.funnelStatic;sub=k.note+' · plan '+fmt(k.plan,k.unit)}
+    else{const ts=openTasks();f=PHASES[state.role].map(p=>[p,ts.filter(t=>t.ph===p).length]);
+      sub=`${ts.length} odprtih ${state.role==='komercialist'?'priložnosti':'nalog'}`+(k.extra?' · '+k.extra:'')+` · plan ${fmt(k.plan,k.unit)}`}
+    funnel=`<div class="funnel">${f.map((x,i)=>`<div><b>${x[1]}</b><span>${esc(x[0])}</span><i class="f${i+1}"></i></div>`).join('')}</div>`;
+  }
+  let split='';
+  if(k.split){const tot=k.split.reduce((a,x)=>a+x[1],0);
+    split=`<button class="lnk" data-split="1">Po vrstah zavarovanj ${state.splitOpen?'▴':'▾'}</button>`+(state.splitOpen?`<div class="split">${k.split.map(x=>`<div class="sr"><span class="pt" data-p="${x[0]}">${x[0]}</span><span class="sb"><i style="width:${(x[1]/tot*100).toFixed(0)}%"></i></span><b>${fmt(x[1],k.unit)}</b><span class="sp">${Math.round(x[1]/tot*100)} %</span></div>`).join('')}<div class="sn">Plani po vrstah še niso določeni.</div></div>`:'');}
+  let bench='';
+  if(k.peers&&state.showPeer){
+    const p=k.peers, mx=Math.max(k.actual,p.top,p.avg)*1.1, pos=v=>(v/mx*100).toFixed(1)+'%', up=k.actual>=p.avg;
+    bench=`<div class="bench"><div class="r1"><span>Med ${esc(p.scope)}: <b>${p.rank}. od ${p.of}</b></span><span class="rel ${up?'up':'down'}">${up?'▲ nad povprečjem':'▼ pod povprečjem'}</span></div>
+      <div class="track"><span class="ln"></span><span class="tk" style="left:${pos(p.avg)}"></span><span class="tk" style="left:${pos(p.top)}"></span><span class="me" style="left:${pos(k.actual)}"></span></div>
+      <div class="lg"><span>povprečje ${fmt(p.avg,k.unit)}</span><span>zgornja četrtina ${fmt(p.top,k.unit)}</span></div></div>`;
+  }
+  return `<div class="kpi"><div class="lab"><span>${esc(k.lab)}</span>${k.tag?`<span class="tag">${esc(k.tag)}</span>`:''}</div>
+    <div class="valrow"><div class="val">${fmt(k.actual,k.unit)}</div><span class="stat ${st.c}"><i></i>${st.t}</span></div>
+    <div class="sub">${esc(sub)}</div>
+    <div class="bar ${st.c==='ok'?'ok':''}"><span style="width:${fill.toFixed(1)}%"></span><b class="mk" style="left:${mark.toFixed(1)}%"></b></div>
+    <div class="msg ${st.c}">${esc(msg)}</div>${split}${funnel}${bench}</div>`;
+}
+
+/* ===== ZAHTEVA UKREP ===== */
+function actionsHtml(){
+  const A=AC();
+  const live=a=>a.items.map((it,i)=>({...it,i})).filter(it=>!done.has(akey(a.id,it.i)));
+  const chips=A.map(a=>{const n=live(a).length;
+    return `<button class="achip ${state.openAct===a.id?'on':''} ${n?'':'zero'}" data-act="${a.id}"><span class="n">${capN(n)}</span><span><span class="t">${esc(a.t)}</span><br><span class="s">${esc(a.s)}</span></span></button>`}).join('');
+  let panel='';
+  const cur=A.find(a=>a.id===state.openAct);
+  if(cur){
+    const items=live(cur), vis=state.actAll?items:items.slice(0,5);
+    const rows=vis.map(it=>`<div class="arow"><div class="m"><b>${esc(it.m)}</b><span>${esc(it.s)}</span></div><button class="btn pri sm" data-do="${cur.id}:${it.i}">${esc(it.b)}</button></div>`).join('');
+    const more=items.length>5?`<div class="more"><button class="btn sm" data-actall="1">${state.actAll?'Skrij':'Prikaži vse ('+items.length+')'}</button></div>`:'';
+    panel=`<div class="apanel">${state.actAll?`<div class="scrollbox">${rows}</div>`:rows}${rows?'':'<div class="empty">Vse opravljeno.</div>'}${more}</div>`;
+  }
+  return `<section class="act"><div class="sec-title">Zahteva ukrep</div><div class="chips">${chips}</div>${panel}</section>`;
+}
+
+/* ===== NALOGE: filtri, faze, seznam ===== */
+function toolbarHtml(total){
+  const all=openTasks(), ql=state.q.trim().toLowerCase();
+  const cnt=o=>all.filter(t=>matches(t,o)).length;
+  const base={st:state.fSt,kt:state.fKt,ph:state.fPh,q:ql,pr:state.fPr};
+  const sc=ST_FILTERS.filter(([k])=>k!=='prvi'||PHASES[state.role].includes('Dodeljena')).map(([k,l])=>{const n=cnt({...base,st:k});return `<button class="fc ${state.fSt===k?'on':''} ${n?'':'zero'}" data-fst="${k}">${l}<span class="n">${n}</span></button>`}).join('');
+  const kc=KT_FILTERS.map(([k,l,ic])=>{const n=cnt({...base,kt:k});return `<button class="fc ${state.fKt===k?'on':''} ${n?'':'zero'}" data-fkt="${k}">${ic} ${l}<span class="n">${n}</span></button>`}).join('');
+  const pc=PT.map(p=>{const n=all.filter(t=>t.pr===p&&matches(t,{...base,pr:null})).length;return `<label class="${n?'':'zero'}"><input type="checkbox" data-pr="${p}" ${state.fPr.has(p)?'checked':''}><span class="pt" data-p="${p}">${p}</span><span class="n">${n}</span></label>`}).join('');
+  const prLab=state.fPr.size===0?'Vse vrste':state.fPr.size===1?[...state.fPr][0]:state.fPr.size+' vrste';
+  const prBtn=`<span class="prwrap"><button class="prbtn ${state.fPr.size?'on':''}" data-prbtn="1">${prLab} ▾</button>${state.prOpen?`<div class="pop"><div class="ph">Vrsta zavarovanja</div>${pc}<div class="pf"><button class="btn sm" data-prclear="1">Počisti</button></div></div>`:''}</span>`;
+  const af=[];
+  if(state.fPh)af.push(`<span class="afl">Faza: ${esc(state.fPh)} <button data-phrm="1" aria-label="Odstrani filter faze">✕</button></span>`);
+  if(state.fPr.size)af.push(`<span class="afl">Vrsta: ${[...state.fPr].map(esc).join(', ')} <button data-prclear="1" aria-label="Odstrani filter vrste">✕</button></span>`);
+  return `<section class="card tb"><div class="sec-title"><span>${ROLES[state.role].taskTitle} <span class="cnt">(${total})</span></span>
+    <div class="tools"><input id="q" type="search" placeholder="Išči stranko ali nalogo" value="${esc(state.q)}">${prBtn}<div class="seg"><button data-view="faze" class="${state.view==='faze'?'on':''}">Po fazah</button><button data-view="seznam" class="${state.view==='seznam'?'on':''}">Seznam</button></div></div></div>
+    <div class="fbar">${sc}<span class="sep"></span>${kc}</div>${af.length?`<div>${af.join(' ')}</div>`:''}</section>`;
+}
+function prioHtml(list){
+  const shown=list.slice(0,state.prioN);
+  const rows=shown.map(t=>`<div class="row"><div class="ico ${t.ty}">${ICON[t.ty]}</div>
+    <div><div class="tt">${clientLink(t.who)} <small>· ${esc(t.what)}</small></div><div class="ss"><span class="pt" data-p="${esc(t.pr)}">${esc(t.pr)}</span>${esc(t.sub||'')}</div></div>
+    <span class="pill ${t.tone}">${esc(t.when)}</span>
+    <button class="btn ${btnLabel(t)==='Pokliči'||btnLabel(t)==='Obnovi'?'pri':''} sm" data-task="${t.i}">${esc(btnLabel(t))}</button></div>`).join('');
+  const left=list.length-shown.length;
+  const more=left>0?`<div class="more"><button class="btn sm" data-prio="1">Prikaži več (še ${left})</button>${left>10?`<button class="btn sm" data-view="seznam">Odpri kot seznam</button>`:''}</div>`:'';
+  return `<section class="card"><div class="sec-title"><span>Kaj narediti danes <span class="cnt">(${list.length})</span></span></div>${rows}${more}</section>`;
+}
+function boardHtml(rest){
+  const ph=PHASES[state.role];
+  const cols=ph.map((p,pi)=>{
+    const items=rest.filter(t=>t.ph===p), open=openPh.has(p), inline=items.length<=8;
+    const vis=(open&&inline)?items:items.slice(0,3);
+    const cards=vis.map(t=>`<div class="pc ${t.flag||''}" data-pc="${t.i}"><div class="l1"><b>${clientLink(t.who)}</b><span class="pt" data-p="${esc(t.pr)}">${esc(t.pr)}</span></div><div class="l2"><span class="w">${esc(t.what)}</span><span class="pill ${t.tone}">${esc(t.when)}</span></div></div>`).join('');
+    let more='';
+    if(items.length>3) more=inline?`<button class="morebtn" data-ph="${esc(p)}">${open?'Skrij':'+ še '+(items.length-3)}</button>`:`<button class="morebtn" data-phlist="${esc(p)}">Odpri vse (${items.length}) →</button>`;
+    return `<div class="phase"><h5><span>${esc(p)}</span><span class="c">${items.length}</span></h5><div class="ph-bar f${pi+1}"></div>${cards||'<div class="none">Ni drugih nalog</div>'}${more}</div>`;
+  }).join('');
+  return `<section class="card"><div class="sec-title"><span>${ROLES[state.role].boardTitle} <span class="cnt">(${rest.length})</span></span></div><div class="board" style="grid-template-columns:repeat(${ph.length},minmax(0,1fr))">${cols}</div></section>`;
+}
+function listHtml(f){
+  const arr=[...f];
+  if(state.sortBy==='prio') arr.sort((a,b)=>rank(a)-rank(b)||a.i-b.i);
+  else if(state.sortBy==='stranka') arr.sort((a,b)=>a.who.localeCompare(b.who,'sl'));
+  else if(state.sortBy==='vrsta') arr.sort((a,b)=>PT.indexOf(a.pr)-PT.indexOf(b.pr)||rank(a)-rank(b)||a.i-b.i);
+  else arr.sort((a,b)=>PHASES[state.role].indexOf(a.ph)-PHASES[state.role].indexOf(b.ph)||rank(a)-rank(b)||a.i-b.i);
+  const shown=arr.slice(0,state.listN);
+  const rows=shown.map(t=>`<div class="trow ${t.flag==='late'?'flagl':t.flag==='warn'?'flagw':''}"><div class="ico ${t.ty}">${ICON[t.ty]}</div>
+    <div class="tc"><b>${clientLink(t.who)}</b> <small>· ${esc(t.what)}</small></div><span class="tpr"><span class="pt" data-p="${esc(t.pr)}">${esc(t.pr)}</span></span><span class="tph">${esc(t.ph)}</span><span class="pill ${t.tone}">${esc(t.when)}</span>
+    <button class="btn ${btnLabel(t)==='Pokliči'?'pri':''} sm" data-task="${t.i}">${esc(btnLabel(t))}</button></div>`).join('');
+  const left=arr.length-shown.length;
+  const more=left>0?`<div class="more"><button class="btn sm" data-more="1">Naloži še ${Math.min(15,left)}</button><span class="cnt" style="align-self:center;font-size:12px">prikazanih ${shown.length} od ${arr.length}</span></div>`:`<div class="more"><span class="cnt" style="font-size:12px">prikazanih vseh ${arr.length}</span></div>`;
+  const sel=`<select class="sortsel" id="sortSel"><option value="prio" ${state.sortBy==='prio'?'selected':''}>Razvrsti: prioriteta</option><option value="stranka" ${state.sortBy==='stranka'?'selected':''}>Razvrsti: stranka A–Z</option><option value="faza" ${state.sortBy==='faza'?'selected':''}>Razvrsti: faza</option><option value="vrsta" ${state.sortBy==='vrsta'?'selected':''}>Razvrsti: vrsta zavarovanja</option></select>`;
+  return `<section class="card"><div class="sec-title"><span>Seznam <span class="cnt">(${arr.length})</span></span>${sel}</div>
+    <div class="lhead"><span class="c1"></span><span class="c2">Stranka · naloga</span><span class="c6">Vrsta</span><span class="c3">Faza</span><span class="c4">Rok / status</span><span class="c5"></span></div>
+    <div class="tblscroll">${rows}</div>${more}</section>`;
+}
+function tasksHtml(){
+  const all=openTasks(), ql=state.q.trim().toLowerCase();
+  const f=all.filter(t=>matches(t,{st:state.fSt,kt:state.fKt,ph:state.fPh,q:ql,pr:state.fPr}));
+  const filtered=state.fSt!=='vse'||state.fKt||state.fPh||ql||state.fPr.size;
+  let h=toolbarHtml(all.length);
+  if(!f.length){
+    h+=`<section class="card"><div class="empty">${filtered?'Za izbrane filtre ni nalog.':'Vse opravljeno. Dobro delo!'}${filtered?'<div style="margin-top:8px"><button class="btn sm" data-clear="1">Počisti filtre</button></div>':''}</div></section>`;
+  } else if(state.view==='seznam') h+=listHtml(f);
+  else {
+    const pr=f.filter(isPrio).sort((a,b)=>rank(a)-rank(b)||a.i-b.i), rest=f.filter(t=>!isPrio(t));
+    if(pr.length) h+=prioHtml(pr);
+    h+=boardHtml(rest);
+  }
+  return `<div>${h}</div>`;
+}
+
+/* ===== ŠKODE ===== */
+function claimsHtml(){
+  const C=CL(); if(!C) return '';
+  const all=[...C].sort((a,b)=>b.att-a.att), att=all.filter(c=>c.att).length;
+  const src=state.skAtt?all.filter(c=>c.att):all, vis=state.skAll?src:src.slice(0,5);
+  const rows=vis.map(c=>`<div class="sk ${c.att?'att':''}" data-sk="${esc(c.c)}"><span class="dot"></span><div class="m"><b>${clientLink(c.c)}</b><span>${esc(c.t)} · ${esc(c.d)}</span></div><span class="pill ${c.att?'late':'soon'}">${esc(c.s)}</span></div>`).join('');
+  const more=src.length>5?`<div class="more"><button class="btn sm" data-skall="1">${state.skAll?'Skrij':'Prikaži vse ('+src.length+')'}</button></div>`:'';
+  return `<section class="card"><div class="sec-title"><span>Škode mojih strank</span></div>
+    <div class="skhead"><span class="badge">${att}</span><span><b>zahtevajo pozornost</b> · <span style="color:var(--t3)">${all.length} odprtih</span></span><button class="fc plain ${state.skAtt?'on':''}" data-skatt="1" style="margin-left:auto">Samo pozornost</button></div>
+    ${state.skAll?`<div class="scrollbox">${rows}</div>`:rows}${more}</section>`;
+}
+function claimsPageHtml(){
+  const C=CL(); if(!C) return '<section class="card"><div class="empty">Škode niso na voljo za to vlogo.</div></section>';
+  const all=[...C].sort((a,b)=>b.att-a.att);
+  const rows=all.map(c=>`<div class="sk ${c.att?'att':''}" data-sk="${esc(c.c)}"><span class="dot"></span><div class="m"><b>${clientLink(c.c)}</b><span>${esc(c.t)} · ${esc(c.d)}</span></div><span class="pill ${c.att?'late':'soon'}">${esc(c.s)}</span></div>`).join('');
+  return `<section class="card"><div class="sec-title">Škode strank</div><div class="scrollbox" style="max-height:none">${rows}</div></section>`;
+}
+function sideHtml(d){
+  return `<div class="side"><section class="card"><div class="sec-title">Današnji termini</div>${d.slots.map(s=>`<div class="slot"><span class="tm">${s.t}</span><div><b>${clientLink(s.m)}</b><div class="s">${esc(s.s)}</div></div></div>`).join('')}</section>${claimsHtml()}</div>`;
+}
+function vodjaHtml(d){
+  const n=d.decisions.filter((_,i)=>!done.has('v'+i)).length;
+  const dh=n?d.decisions.map((x,i)=>done.has('v'+i)?'':`<div class="arow"><div class="m"><b>${esc(x.m)}</b><span>${esc(x.s)}</span></div><span class="pill today">${esc(x.sla)}</span>
+     <button class="btn pri sm" data-dec="${i}:ok">Odobri</button><button class="btn sm" data-dec="${i}:no">Zavrni</button></div>`).join(''):'<div class="empty">Nič ne čaka na tvojo odločitev.</div>';
+  const ah=d.alerts.map((a,i)=>`<div class="arow"><span class="pill ${a.tone}">${a.tag}</span><div class="m"><b>${esc(a.m)}</b><span>${esc(a.s)}</span></div><button class="btn sm" data-al="${i}" data-pred="${a.b==='Predodeli'?i:''}">${esc(a.b)}</button></div>`).join('');
+  return `<div class="cols"><section class="card" style="border-top:3px solid var(--brand)"><div class="sec-title"><span>Za mojo odločitev (${n})</span></div>${dh}</section>
+  <section class="card"><div class="sec-title">Opozorila</div>${ah}</section></div>`;
+}
+
+function fieldHtml(){
+  const pins=FIELD_VISITS.map((v,i)=>`<span class="pin ${v.done?'done':i===1?'next':''}" style="left:${18+i*28}%;top:${35+(i%2)*22}%"></span>`).join('');
+  const list=FIELD_VISITS.map((v,i)=>`<div class="row visit-list"><span class="visit-n ${v.done?'ok':''}">${i+1}</span><div><div class="tt">${clientLink(v.who)} <small>· ${esc(v.what)}</small></div><div class="ss">${esc(v.when)}</div></div><button type="button" class="btn sm" data-visit="${esc(v.who)}">Obisk</button></div>`).join('');
+  const next=FIELD_VISITS.find(v=>!v.done)||FIELD_VISITS[0];
+  return `<section class="card field-route"><div class="sec-title">Današnja pot (demo)</div>
+    <div class="map-pins">${pins}</div>
+    <div style="margin-top:12px">${list}</div></section>
+    <section class="card next-visit"><div class="sec-title">Naslednji obisk</div>
+    <div class="row" style="border:0;padding:4px 0"><div><b>${clientLink(next.who)}</b><div class="ss">${esc(next.what)} · ${esc(next.when)}</div></div></div>
+    <div class="qa" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <button type="button" class="btn pri" data-visit="${esc(next.who)}">Začni obisk</button>
+      <button type="button" class="btn" data-client="${esc(next.who)}">Stranka 360</button>
+      <button type="button" class="btn" data-nav-go="koledar">Koledar</button>
+    </div></section>`;
+}
+function mojdanHtml(R,d){
+  let h=`<div class="head"><div><h1>${R.title}</h1><p>${R.name} · ${R.date}${!state.officeMode&&state.role!=='vodja'?' · Na terenu':''}</p></div>
+    <div><button class="btn pri" data-new="1">+ ${state.role==='komercialist'?'Nova priložnost':'Nova prodajna naloga'}</button></div></div>`;
+  h+=`<div class="kpis">${d.kpis.map(kpiHtml).join('')}</div>`;
+  if(state.role==='vodja') h+=vodjaHtml(d);
+  else if(!state.officeMode){
+    const ql=state.q.trim().toLowerCase();
+    const pr=openTasks().filter(t=>matches(t,{st:'vse',kt:null,ph:null,q:ql,pr:null})).filter(isPrio).sort((a,b)=>rank(a)-rank(b)||a.i-b.i);
+    h+=fieldHtml()+actionsHtml()+`<div class="cols">${prioHtml(pr)}${sideHtml(d)}</div>`;
+  }
+  else h+=actionsHtml()+`<div class="cols">${tasksHtml()}${sideHtml(d)}</div>`;
+  return h;
+}
+function nalogeScreen(){
+  const R=ROLES[state.role];
+  const title=R.taskTitle||R.navList||'Naloge';
+  return `<div class="head"><div><h1>${esc(title)}</h1><p>${R.name} · ${R.date}</p></div><button type="button" class="btn pri" data-new="1">+ Nova naloga</button></div>${tasksHtml()}`;
+}
+function calHtml(){
+  const modes=['dan','teden','mesec'], lab={dan:'Dan',teden:'Teden',mesec:'Mesec'};
+  const seg=`<div class="seg">${modes.map(m=>`<button type="button" data-cal="${m}" class="${state.calMode===m?'on':''}">${lab[m]}</button>`).join('')}</div>`;
+  let body='';
+  if(state.calMode==='dan') body=DATA[state.role].slots.map(s=>`<div class="row"><span class="tm" style="font-weight:700;width:48px">${s.t}</span><div><b>${clientLink(s.m)}</b><div class="ss">${esc(s.s)}</div></div></div>`).join('')||'<div class="empty">Ni terminov.</div>';
+  else if(state.calMode==='teden') body=['Po','To','Sr','Če','Pe','So','Ne'].map((d,i)=>`<div class="row"><b style="width:32px">${d}</b><span class="ss">${i===1?'4 termini':'—'}</span></div>`).join('');
+  else {
+    const days=['Po','To','Sr','Če','Pe','So','Ne'];
+    body=`<div class="cal-grid">${days.map(d=>`<b>${d}</b>`).join('')}${Array.from({length:35},(_,i)=>{const n=i-2;if(n<1||n>30)return `<span class="mute"></span>`;return `<span class="${n===24?'on':''}">${n}</span>`}).join('')}</div>`;
+  }
+  return `<div class="head"><div><h1>Koledar</h1><p>torek, 24. 11. 2026</p></div>${seg}</div><section class="card">${body}</section>`;
+}
+function strankeHtml(){
+  const names=[...new Set(openTasks().map(t=>t.who))].sort((a,b)=>a.localeCompare(b,'sl'));
+  const rows=names.map(n=>`<div class="str-row" data-client="${esc(n)}"><span class="visit-n" style="background:var(--info)">◎</span><div><b>${esc(n)}</b><div class="ss">Odpri Stranka 360</div></div></div>`).join('');
+  return `<div class="head"><div><h1>Stranke</h1><p>${names.length} strank v aktivnih nalogah</p></div></div><section class="card">${rows||'<div class="empty">Ni strank.</div>'}</section>`;
+}
+function svgBars(vals,labels){
+  const max=Math.max(...vals,1); const w=280,h=90,barW=w/vals.length-8;
+  return `<svg viewBox="0 0 ${w} ${h}" role="img">${vals.map((v,i)=>{const bh=v/max*(h-20);const x=8+i*(barW+8);return `<rect x="${x}" y="${h-bh-4}" width="${barW}" height="${bh}" fill="#2a78d6" rx="2"/><text x="${x+barW/2}" y="${h}" text-anchor="middle" font-size="9" fill="#616161">${esc(labels[i])}</text>`}).join('')}</svg>`;
+}
+function svgLine(pts){
+  const w=280,h=90; const max=Math.max(...pts), min=Math.min(...pts), span=max-min||1;
+  const d=pts.map((p,i)=>`${i?'L':'M'}${(i/(pts.length-1))*w},${h-8-((p-min)/span)*(h-16)}`).join(' ');
+  return `<svg viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="#cb2d2d" stroke-width="2" points="${pts.map((p,i)=>`${(i/(pts.length-1))*w},${h-8-((p-min)/span)*(h-16)}`).join(' ')}"/></svg>`;
+}
+function analitikaHtml(){
+  const tabs=[['moji','Moji rezultati']];
+  if(state.role==='vodja') tabs.push(['ekipa','Pregled ekipe']);
+  tabs.push(['kampanje','Kampanje']);
+  const tabBar=`<div class="seg" style="margin-bottom:12px">${tabs.map(([k,l])=>`<button type="button" data-ana="${k}" class="${state.anaTab===k?'on':''}">${l}</button>`).join('')}</div>`;
+  const per=`<div class="tools" style="margin-bottom:12px"><span class="cnt">Obdobje:</span><div class="seg">${['teden','mesec','kvartal'].map(p=>`<button type="button" data-period="${p}" class="${state.anaPeriod===p?'on':''}">${p}</button>`).join('')}</div></div>`;
+  let charts='';
+  if(state.anaTab==='moji') charts=[['Realizacija',svgBars([62,71,58,80],['T1','T2','T3','T4'])],['Pipeline',svgLine([40,55,48,62,70])],['Klici',svgBars([12,9,14,11],['P','T','S','Č'])],['Konverzija',svgLine([22,25,21,28,30])]];
+  else if(state.anaTab==='ekipa') charts=[['Ekipa · realizacija',svgBars(TEAM.map((_,i)=>50+i*8),TEAM.map(t=>t.split(' ')[0]))],['Zastoji',svgBars([4,2,1,3],['MK','TP','JM','GB'])],['Pipeline',svgLine([30,35,40,38,42])],['SLA odločitve',svgBars([95,88,92,100],['U1','U2','U3','U4'])]];
+  else charts=[['Kampanja A',svgBars([30,45,38],['O','K','Z'])],['Kampanja B',svgLine([10,18,15,22,20])],['Odziv',svgBars([5,8,12,9],['E1','E2','E3','E4'])],['ROI',svgLine([1.1,1.2,1.15,1.3,1.28])]];
+  const grid=`<div class="charts">${charts.slice(0,4).map(([t,svg])=>`<div class="chart"><h4>${esc(t)} · ${state.anaPeriod}</h4>${svg}</div>`).join('')}</div>`;
+  return `<div class="head"><div><h1>Analitika</h1><p>demo grafi (SVG)</p></div></div>${tabBar}${per}${grid}`;
+}
+function railHtml(){
+  const d=DATA[state.role], next=FIELD_VISITS.find(v=>!v.done);
+  return `<section class="card"><div class="sec-title">Hitre akcije</div><div class="rail-actions">
+    <button type="button" class="btn" data-new="1">Nova prodajna naloga</button>
+    <button type="button" class="btn" data-nav-go="koledar">Odpri koledar</button>
+    <button type="button" class="btn" data-nav-go="naloge">Moje naloge</button>
+  </div></section>
+  <section class="card"><div class="sec-title">Naslednji obisk</div>
+    ${next?`<p style="margin:0 0 8px;font-size:13px"><b>${esc(next.who)}</b><br>${esc(next.what)} · ${esc(next.when)}</p><button type="button" class="btn pri" style="width:100%;min-height:44px" data-visit="${esc(next.who)}">Obisk v teku</button>`:'<p class="ss">Ni načrtovanega obiska.</p>'}
+  </section>
+  <section class="card copilot"><b>Copilot predlogi</b><ul><li><b>AI predlog:</b> Pokliči Bojan Zorko pred 10:00.</li><li><b>AI predlog:</b> Pripravi ponudbo za Marjeta Lesjak.</li><li><b>AI predlog:</b> Preveri škodo Jože Kos.</li></ul></section>`;
+}
+const DRAWER_TABS=['pregled','police','ponudbe','skode','aktivnosti'];
+const DRAWER_LAB={pregled:'Pregled',police:'Police',ponudbe:'Ponudbe',skode:'Škode',aktivnosti:'Aktivnosti'};
+function drawerTabBody(c,tab){
+  if(tab==='pregled') return `<p><b>Segment:</b> ${esc(c.segment)}</p><p><b>Premija (demo):</b> ${esc(c.premija)}</p><p><b>Kontakt:</b> ${esc(c.contact)}</p><p><b>Primarna vrsta:</b> <span class="pt" data-p="${esc(c.pr)}">${esc(c.pr)}</span></p>`;
+  if(tab==='police') return c.police.map(p=>`<div class="arow" style="border:0"><div class="m"><b>${esc(p.n)}</b><span>${esc(p.t)} · ${esc(p.s)}</span></div></div>`).join('');
+  if(tab==='ponudbe') return c.ponudbe.map(p=>`<div class="arow" style="border:0"><div class="m"><b>${esc(p.t)}</b><span>${esc(p.d)}</span></div></div>`).join('');
+  if(tab==='skode') return c.skode.length?c.skode.map(s=>`<div class="arow" style="border:0"><span class="m"><b>${esc(s.t)}</b><span>${esc(s.s)}</span></span></div>`).join(''):'<p class="ss">Ni odprtih škod.</p>';
+  return c.aktivnosti.map(a=>`<div class="arow" style="border:0"><div class="m"><b>${esc(a.t)}</b><span>${esc(a.d)}</span></div></div>`).join('');
+}
+function renderDrawer(){
+  if(!state.drawerName){$('#drawerTabs').innerHTML='';$('#drawerBody').innerHTML='';return}
+  const c=client360(state.drawerName);
+  $('#drawerTitle').textContent=c.name;
+  $('#drawerSub').textContent=c.segment+' · '+c.pr;
+  $('#drawerTabs').innerHTML=DRAWER_TABS.map(t=>`<button type="button" data-dtab="${t}" class="${state.drawerTab===t?'on':''}">${DRAWER_LAB[t]}</button>`).join('');
+  const qa=`<div class="qa"><button class="btn sm pri" data-task-call="1">Pokliči</button><button class="btn sm" data-new="1">Nova naloga</button><button class="btn sm" data-nav-go="skode">Škode</button></div>`;
+  const copilot=`<div class="copilot" style="margin-top:12px"><b>AI predlog</b><ul><li><b>AI predlog:</b> Ponudi dopolnilno zavarovanje.</li><li><b>AI predlog:</b> Preveri zadnjo ponudbo.</li><li><b>AI predlog:</b> Načrtuj obnovo police.</li></ul></div>`;
+  $('#drawerBody').innerHTML=qa+drawerTabBody(c,state.drawerTab)+copilot;
+}
+function syncNav(){
+  const items=[['mojdan','Moj dan','▣'],['naloge',null,'☰'],['koledar','Koledar','▦'],['stranke','Stranke','◎'],['skode','Škode','⚑'],['analitika','Analitika','◔']];
+  const navLabel=id=>id==='naloge'?ROLES[state.role].navList:items.find(x=>x[0]===id)[1];
+  document.querySelectorAll('#sideNav a[data-nav]').forEach(a=>{
+    if(a.dataset.nav==='short') return;
+    const id=a.dataset.nav;
+    a.classList.toggle('on',state.screen===id);
+    if(id==='naloge'&&$('#navList')) $('#navList').textContent=ROLES[state.role].navList;
+    $('#navSkode').style.display=CL()?'':'none';
+    if(CL()) $('#navSkodeN').textContent=CL().filter(c=>c.att).length;
+  });
+  const bt=$('#bottomNav');
+  bt.innerHTML=items.filter(([id])=>id!=='stranke'||state.role!=='vodja'||true).map(([id,lab,ic])=>{
+    const showSk=id==='skode'&&!CL();
+    if(showSk) return '';
+    return `<a href="#" class="${state.screen===id?'on':''}" data-nav="${id}"><span class="ic">${ic}</span>${esc(navLabel(id)||lab)}</a>`;
+  }).join('');
+}
+function render(){
+  const R=ROLES[state.role], d=DATA[state.role];
+  $('#whoName').textContent=R.name+' · '+R.role; $('#whoAv').textContent=R.av;
+  $('#bigT').checked=state.big; $('#peerT').checked=state.showPeer;
+  document.querySelectorAll('#roles button').forEach(b=>b.classList.toggle('on',b.dataset.r===state.role));
+  const mt=$('#modeToggle');
+  if(state.screen==='mojdan'&&state.role!=='vodja'){mt.hidden=false;mt.querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.mode==='office')===state.officeMode))}
+  else mt.hidden=true;
+  const app=document.querySelector('.app');
+  app.classList.toggle('rail-on',state.rightOpen&&state.screen==='mojdan'&&window.innerWidth>=1280);
+  $('#globalQ').value=state.q;
+  syncNav();
+  let h='';
+  if(state.screen==='mojdan') h=mojdanHtml(R,d);
+  else if(state.screen==='naloge') h=nalogeScreen();
+  else if(state.screen==='koledar') h=calHtml();
+  else if(state.screen==='stranke') h=strankeHtml();
+  else if(state.screen==='skode') h=`<div class="head"><div><h1>Škode</h1></div></div>`+claimsPageHtml();
+  else if(state.screen==='analitika') h=analitikaHtml();
+  h+=`<p class="foot">Triglav 360 demo · en datoteka, brez zaledja. Vloge, števila in AI predlogi so samo za predstavitev. Primerjava z vrstniki: ${state.showPeer?'vklopljena':'izklopljena (privzeto)'}. Esc zapre odprte plasti.</p>`;
+  $('#view').innerHTML=h;
+  $('#railBody').innerHTML=state.screen==='mojdan'?railHtml():'<p class="ss">Panel je na voljo na zaslonu Moj dan.</p>';
+  if(state.keepFocus){const s=$('#q')||$('#globalQ');if(s){s.focus();const L=s.value.length;s.setSelectionRange(L,L)}state.keepFocus=false}
+  syncOverlays();
+}
+
+/* ===== DOGODKI ===== */
+function handleViewClick(e){
+  const t=e.target.closest('[data-act],[data-do],[data-actall],[data-fst],[data-fkt],[data-view],[data-phrm],[data-clear],[data-prio],[data-more],[data-task],[data-pc],[data-ph],[data-phlist],[data-sk],[data-skall],[data-skatt],[data-dec],[data-al],[data-new],[data-prbtn],[data-prclear],[data-split],[data-client],[data-visit],[data-nav-go],[data-cal],[data-ana],[data-period],[data-dtab]');
+  if(!t)return;
+  const ds=t.dataset, resetPg=()=>{state.listN=15;state.prioN=5};
+  if(ds.client){openDrawer(ds.client);return}
+  if(ds.visit){openVisit(ds.visit);return}
+  if(ds.navGo){state.screen=ds.navGo;render();return}
+  if(ds.cal){state.calMode=ds.cal;render();return}
+  if(ds.ana){state.anaTab=ds.ana;render();return}
+  if(ds.period){state.anaPeriod=ds.period;render();return}
+  if(ds.dtab){state.drawerTab=ds.dtab;renderDrawer();return}
+  if(ds.act){state.openAct=state.openAct===ds.act?null:ds.act;state.actAll=false;render()}
+  else if(ds.do){const [id,i]=ds.do.split(':');const a=AC().find(x=>x.id===id);done.add(akey(id,i));toast(a.items[i].b+': '+a.items[i].m.split(' · ')[0]);render()}
+  else if(ds.actall){state.actAll=!state.actAll;render()}
+  else if(ds.fst){state.fSt=ds.fst;resetPg();render()}
+  else if(ds.fkt){state.fKt=state.fKt===ds.fkt?null:ds.fkt;resetPg();render()}
+  else if(ds.view){state.view=ds.view;resetPg();render()}
+  else if(ds.phrm){state.fPh=null;resetPg();render()}
+  else if(ds.clear){state.fSt='vse';state.fKt=null;state.fPh=null;state.q='';state.fPr.clear();resetPg();render()}
+  else if(ds.prio){state.prioN+=10;render()}
+  else if(ds.more){state.listN+=15;render()}
+  else if(ds.task!==undefined){
+    const i=+ds.task, tk=TK()[i], lab=btnLabel(tk);
+    if(lab==='Pokliči') openCall(i,tk); else {done.add(key(i));toast(lab+': '+tk.who);render()}
+  }
+  else if(ds.pc!==undefined){openDrawer(TK()[+ds.pc].who)}
+  else if(ds.ph){const p=ds.ph;openPh.has(p)?openPh.delete(p):openPh.add(p);render()}
+  else if(ds.phlist){state.fPh=ds.phlist;state.view='seznam';resetPg();render()}
+  else if(ds.sk){openDrawer(ds.sk)}
+  else if(ds.skall){state.skAll=!state.skAll;render()}
+  else if(ds.skatt){state.skAtt=!state.skAtt;state.skAll=false;render()}
+  else if(ds.dec){const [i,v]=ds.dec.split(':');done.add('v'+i);toast((v==='ok'?'Odobreno: ':'Zavrnjeno: ')+DATA.vodja.decisions[i].m);render()}
+  else if(ds.al!==undefined){
+    if(ds.pred!==undefined&&ds.pred!==''){state.predAlertIdx=+ds.pred;state.modal='predodeli';$('#predSub').textContent=DATA.vodja.alerts[+ds.pred].m;openModal();return}
+    toast('Odpiram: '+DATA.vodja.alerts[+ds.al].m);
+  }
+  else if(ds.new){openNewTask();return}
+  else if(ds.prbtn){state.prOpen=!state.prOpen;render()}
+  else if(ds.prclear){state.fPr.clear();state.prOpen=false;resetPg();render()}
+  else if(ds.split){state.splitOpen=!state.splitOpen;render()}
+}
+function navClick(e){
+  const a=e.target.closest('[data-nav]');
+  if(!a) return;
+  e.preventDefault();
+  if(a.dataset.nav==='short'){toast('Odprtje: '+a.dataset.short+' (demo)');return}
+  state.screen=a.dataset.nav;
+  render();
+}
+$('#sideNav').addEventListener('click',navClick);
+$('#bottomNav').addEventListener('click',navClick);
+$('#view').addEventListener('click',handleViewClick);
+$('#drawerTabs').addEventListener('click',handleViewClick);
+$('#drawerBody').addEventListener('click',handleViewClick);
+$('#rightRail').addEventListener('click',handleViewClick);
+$('#roles').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.role=b.dataset.r;resetUi();render()});
+$('#bigT').addEventListener('change',e=>{state.big=e.target.checked;resetFilters();render()});
+$('#peerT').addEventListener('change',e=>{state.showPeer=e.target.checked;localStorage.setItem('triglav-peer',state.showPeer?'1':'0');render()});
+$('#globalQ').addEventListener('input',e=>{
+  state.q=e.target.value;state.listN=15;state.prioN=5;state.keepFocus=true;
+  if(state.screen==='mojdan') render();
+  else if(state.q.trim()){state.screen='naloge';render()}
+  else render();
+});
+$('#view').addEventListener('input',e=>{if(e.target.id==='q'){state.q=e.target.value;state.listN=15;state.prioN=5;state.keepFocus=true;$('#globalQ').value=state.q;render()}});
+$('#view').addEventListener('change',e=>{
+  if(e.target.id==='sortSel'){state.sortBy=e.target.value;render()}
+  else if(e.target.dataset&&e.target.dataset.pr){const p=e.target.dataset.pr;state.fPr.has(p)?state.fPr.delete(p):state.fPr.add(p);state.listN=15;state.prioN=5;render()}
+});
+document.addEventListener('click',e=>{if(state.prOpen&&e.target.closest&&!e.target.closest('.prwrap')){state.prOpen=false;render()}});
+$('#modeToggle').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.officeMode=b.dataset.mode==='office';render()});
+$('#railBtn').addEventListener('click',()=>{state.rightOpen=!state.rightOpen;render()});
+$('#railClose').addEventListener('click',()=>{state.rightOpen=false;render()});
+$('#drawerOv').addEventListener('click',e=>{if(e.target.id==='drawerOv')closeDrawer()});
+$('#drawerX').addEventListener('click',closeDrawer);
+window.addEventListener('resize',()=>render());
+
+let callIdx=null;
+function openModal(){syncOverlays()}
+function openCall(i,tk){
+  callIdx=i;state.modal='call';
+  $('#cmName').textContent=tk.who;$('#cmSub').textContent=(tk.pr?tk.pr+' · ':'')+tk.what+(tk.sub?' · '+tk.sub:'');
+  document.querySelectorAll('#cmOpts label').forEach(l=>{l.classList.remove('sel');l.querySelector('input').checked=false});
+  $('#cmDate').value='';$('#cmNote').value='';$('#cmSave').disabled=true;$('#cmNext').style.display='';
+  openModal();
+}
+function closeCall(){state.modal=null;callIdx=null;syncOverlays();}
+function openVisit(who){
+  state.visitClient=who;state.modal='visit';
+  $('#visitTitle').textContent='Obisk: '+who;
+  $('#visitSub').textContent='Terenski obisk (demo)';
+  document.querySelectorAll('#visitOpts label').forEach(l=>{l.classList.remove('sel');l.querySelector('input').checked=false});
+  $('#visitNote').value='';$('#visitSave').disabled=true;
+  openModal();
+}
+function openNewTask(){
+  state.modal='newTask';
+  $('#newWho').value='';$('#newWhat').value='';
+  $('#newPr').innerHTML=PT.map(p=>`<option>${p}</option>`).join('');
+  $('#newPh').innerHTML=PHASES[state.role].map(p=>`<option>${p}</option>`).join('');
+  openModal();
+}
+$('#cmX').addEventListener('click',closeCall);$('#cmCancel').addEventListener('click',closeCall);
+$('#callOv').addEventListener('click',e=>{if(e.target.id==='callOv')closeCall()});
+$('#cmOpts').addEventListener('change',e=>{
+  document.querySelectorAll('#cmOpts label').forEach(l=>l.classList.toggle('sel',l.querySelector('input').checked));
+  $('#cmSave').disabled=false;$('#cmNext').style.display=e.target.value==='ni'?'none':'';
+});
+$('#cmSave').addEventListener('click',()=>{
+  const izid=document.querySelector('#cmOpts input:checked').value, tk=TK()[callIdx];
+  if(izid!=='nedosegljiva'&&izid!=='pozneje') done.add(key(callIdx));
+  const msg={zainteresirana:'Klic zapisan, korak opravljen',nedosegljiva:'Poskus zabeležen, naloga ostane',pozneje:'Dogovorjen klic zabeležen',ni:'Zaključeno: ni zainteresirana'}[izid];
+  toast(msg+' · '+tk.who);closeCall();render();
+});
+$('#visitX').addEventListener('click',()=>{state.modal=null;syncOverlays()});
+$('#visitCancel').addEventListener('click',()=>{state.modal=null;syncOverlays()});
+$('#visitOv').addEventListener('click',e=>{if(e.target.id==='visitOv'){state.modal=null;syncOverlays()}});
+$('#visitOpts').addEventListener('change',()=>{$('#visitSave').disabled=false;document.querySelectorAll('#visitOpts label').forEach(l=>l.classList.toggle('sel',l.querySelector('input').checked))});
+$('#visitSave').addEventListener('click',()=>{toast('Obisk shranjen · '+state.visitClient);state.modal=null;syncOverlays();render()});
+$('#newX').addEventListener('click',()=>{state.modal=null;syncOverlays()});
+$('#newCancel').addEventListener('click',()=>{state.modal=null;syncOverlays()});
+$('#newTaskOv').addEventListener('click',e=>{if(e.target.id==='newTaskOv'){state.modal=null;syncOverlays()}});
+$('#newSave').addEventListener('click',()=>{
+  const who=$('#newWho').value.trim()||'Nova stranka';
+  const ph=$('#newPh').value, pr=$('#newPr').value, what=$('#newWhat').value.trim()||'nova naloga';
+  state.addedTasks[state.role].push({ty:'task',kt:'opravilo',st:['danes'],ph,pr,who,what,when:'danes',tone:'today',sub:'dodano v demo'});
+  toast('Naloga dodana · '+who);state.modal=null;syncOverlays();render();
+});
+$('#predX').addEventListener('click',()=>{state.modal=null;syncOverlays()});
+$('#predCancel').addEventListener('click',()=>{state.modal=null;syncOverlays()});
+$('#predOv').addEventListener('click',e=>{if(e.target.id==='predOv'){state.modal=null;syncOverlays()}});
+$('#predSave').addEventListener('click',()=>{toast('Naloge predodeljene · '+$('#predTo').value);state.modal=null;syncOverlays();render()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAllOverlays()});
+render();
+</script>
+</body>
+</html>
