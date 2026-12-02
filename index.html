@@ -289,6 +289,11 @@ main{grid-column:2;overflow:auto;padding:20px 24px 40px}
 .drawer-ov.open{display:block}
 .drawer{position:fixed;top:0;right:0;width:min(440px,100vw);height:100%;background:#fff;box-shadow:-8px 0 24px rgba(0,0,0,.15);z-index:61;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .2s ease}
 .drawer-ov.open .drawer{transform:translateX(0)}
+.drawer-ov.open,.ov.open{overscroll-behavior:contain}
+.entity-id{font-size:11px;color:var(--t3);font-weight:600;font-family:ui-monospace,monospace}
+.row-link{margin-left:auto;flex:none}
+.trow.hi,.pc.hi{outline:2px solid var(--brand);outline-offset:1px}
+@media(prefers-reduced-motion:no-preference){.trow.hi,.pc.hi{animation:hiPulse 1.2s ease 2}@keyframes hiPulse{50%{outline-color:var(--info)}}}
 .drawer header{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
 .drawer header h2{margin:0;font-size:18px}
 .drawer .tabs{display:flex;gap:4px;padding:8px 12px;border-bottom:1px solid var(--line);overflow:auto;flex-wrap:nowrap}
@@ -375,15 +380,15 @@ main{grid-column:2;overflow:auto;padding:20px 24px 40px}
 <nav class="bottom-tabs" id="bottomNav" aria-label="Glavna navigacija"></nav>
 
 <div class="drawer-ov" id="drawerOv" aria-hidden="true">
-  <div class="drawer" role="dialog" aria-labelledby="drawerTitle">
+  <div class="drawer" id="drawerPanel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" tabindex="-1">
     <header><div><h2 id="drawerTitle">Stranka 360</h2><span id="drawerSub" style="font-size:12px;color:var(--t3)"></span></div><button type="button" class="btn ghost sm" id="drawerX" aria-label="Zapri">✕</button></header>
     <div class="tabs" id="drawerTabs"></div>
     <div class="dbody" id="drawerBody"></div>
   </div>
 </div>
 
-<div class="ov" id="callOv">
-  <div class="modal">
+<div class="ov" id="callOv" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cmName" tabindex="-1">
     <header><div><b id="cmName">Klic</b><span id="cmSub"></span></div><button class="btn ghost sm" id="cmX" aria-label="Zapri">✕</button></header>
     <div class="bd">
       <div class="opts" id="cmOpts">
@@ -398,8 +403,8 @@ main{grid-column:2;overflow:auto;padding:20px 24px 40px}
     <div class="ft"><button class="btn" id="cmCancel">Prekliči</button><button class="btn pri" id="cmSave" disabled>Shrani</button></div>
   </div>
 </div>
-<div class="ov" id="visitOv">
-  <div class="modal">
+<div class="ov" id="visitOv" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="visitTitle" tabindex="-1">
     <header><div><b id="visitTitle">Obisk v teku</b><span id="visitSub"></span></div><button type="button" class="btn ghost sm" id="visitX" aria-label="Zapri">✕</button></header>
     <div class="bd">
       <p style="margin:0 0 12px;font-size:13px;color:var(--t2)">Zabeleži potek obiska pri stranki (demo).</p>
@@ -413,8 +418,8 @@ main{grid-column:2;overflow:auto;padding:20px 24px 40px}
     <div class="ft"><button type="button" class="btn" id="visitCancel">Prekliči</button><button type="button" class="btn pri" id="visitSave" disabled>Shrani</button></div>
   </div>
 </div>
-<div class="ov" id="newTaskOv">
-  <div class="modal">
+<div class="ov" id="newTaskOv" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" tabindex="-1" aria-label="Nova prodajna naloga">
     <header><div><b>Nova prodajna naloga</b><span>Dodaj na desko (demo)</span></div><button type="button" class="btn ghost sm" id="newX" aria-label="Zapri">✕</button></header>
     <div class="bd">
       <div class="fld"><span>Stranka</span><input type="text" id="newWho" placeholder="Ime stranke"></div>
@@ -425,8 +430,8 @@ main{grid-column:2;overflow:auto;padding:20px 24px 40px}
     <div class="ft"><button type="button" class="btn" id="newCancel">Prekliči</button><button type="button" class="btn pri" id="newSave">Dodaj nalogo</button></div>
   </div>
 </div>
-<div class="ov" id="predOv">
-  <div class="modal">
+<div class="ov" id="predOv" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" tabindex="-1" aria-label="Predodeli naloge">
     <header><div><b>Predodeli naloge</b><span id="predSub"></span></div><button type="button" class="btn ghost sm" id="predX" aria-label="Zapri">✕</button></header>
     <div class="bd">
       <div class="fld"><span>Naloge dodeli</span><select id="predTo" class="sortsel" style="width:100%;padding:6px 8px"><option>Marko Kovač</option><option>Tina Potočnik</option><option>Janja Mlakar</option></select></div>
@@ -627,6 +632,7 @@ const state={
   fSt:'vse',fKt:null,fPh:null,q:'',view:'faze',listN:15,prioN:5,sortBy:'prio',
   fPr:new Set(),prOpen:false,splitOpen:false,
   keepFocus:false,predAlertIdx:null,visitClient:null,
+  highlightTaskIdx:null,skClientFilter:null,
   addedTasks:{zastopnik:[],komercialist:[],vodja:[]}
 };
 const openPh=new Set(), done=new Set();
@@ -645,26 +651,52 @@ const FIELD_VISITS=[
   {who:'Simona Kern',what:'Klic · winback',when:'16:00',done:0}
 ];
 const TEAM=['Marko Kovač','Tina Potočnik','Janja Mlakar','Gregor Bizjak'];
-function client360(name){
-  const tasks=openTasks().filter(t=>t.who===name);
+const claimKey=ci=>state.role+(state.big?'B':'')+'c'+ci;
+const taskEntityId=i=>'NAL-'+key(i);
+const policyId=(name,seq)=>`POL-${name.replace(/[^a-zA-Z0-9]/g,'').slice(0,8).toUpperCase()}-${String(seq).padStart(2,'0')}`;
+function clientEntities(name){
+  const tasks=openTasks().filter(t=>t.who===name).map(t=>({...t,entityId:taskEntityId(t.i)}));
   const pr=tasks[0]?.pr||'Avto';
-  return {
-    name,segment:name.includes('d.o.o.')?'Pravna oseba':'Zasebnik',pr,
-    premija:name.includes('d.o.o.')?'85.000 €':'1.240 €',
-    contact:'+386 41 *** ***',police:[{n:'TP-'+name.slice(0,3).toUpperCase()+'-01',t:pr,s:'Aktivna'}],
-    ponudbe:tasks.length?[{t:tasks[0].what,d:'24. 11.'}]:[{t:'Brez odprte ponudbe',d:'—'}],
-    skode:CL()?.filter(c=>c.c===name).map(c=>({t:c.t,s:c.s}))||[],
-    aktivnosti:[{t:'Zadnji stik',d:'20. 11.'},{t:'Klic iz playbooka',d:'18. 11.'}]
-  };
+  const prSet=[...new Set(tasks.map(t=>t.pr))];
+  const police=prSet.length?prSet.map((p,i)=>({id:policyId(name,i+1),n:policyId(name,i+1),t:p,s:'Aktivna',taskIdx:tasks.find(t=>t.pr===p)?.i??null})):[{id:policyId(name,1),n:policyId(name,1),t:pr,s:'Aktivna',taskIdx:null}];
+  const ponudbe=tasks.length?tasks.map(t=>({id:taskEntityId(t.i),taskIdx:t.i,t:t.what,d:t.when,ph:t.ph,pr:t.pr})):
+    [{id:'—',taskIdx:null,t:'Brez odprte ponudbe',d:'—',ph:'',pr:''}];
+  const skode=(CL()||[]).map((c,ci)=>({...c,claimIdx:ci,entityId:'SKD-'+claimKey(ci)})).filter(c=>c.c===name);
+  const aktivnosti=tasks.slice(0,5).map(t=>({id:taskEntityId(t.i),taskIdx:t.i,t:t.what+(t.ph?' · '+t.ph:''),d:t.when}));
+  if(!aktivnosti.length) aktivnosti.push({id:'—',taskIdx:null,t:'Zadnji stik (demo)',d:'20. 11.'},{id:'—',taskIdx:null,t:'Klic iz playbooka',d:'18. 11.'});
+  return {name,segment:name.includes('d.o.o.')?'Pravna oseba':'Zasebnik',pr,
+    premija:name.includes('d.o.o.')?'85.000 €':'1.240 €',contact:'+386 41 *** ***',
+    tasks,police,ponudbe,skode,aktivnosti,openTasks:tasks.length,openClaims:skode.length};
 }
+function client360(name){return clientEntities(name)}
 const btnLabel=t=>t.b||(t.kt==='klic'?'Pokliči':'Odpri');
 const isPrio=t=>t.st.includes('zastoj')||t.st.includes('danes');
 const rank=t=>t.st.includes('zastoj')?0:t.st.includes('danes')?1:t.st.includes('prvi')?2:t.st.includes('brez')?3:4;
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;$('#toasts').appendChild(e);setTimeout(()=>e.remove(),3200)}
-function resetFilters(){state.openAct=null;state.actAll=false;state.skAll=false;state.skAtt=false;state.fSt='vse';state.fKt=null;state.fPh=null;state.q='';state.view='faze';state.listN=15;state.prioN=5;state.sortBy='prio';openPh.clear();state.fPr.clear();state.prOpen=false;state.splitOpen=false}
+function resetFilters(){state.openAct=null;state.actAll=false;state.skAll=false;state.skAtt=false;state.fSt='vse';state.fKt=null;state.fPh=null;state.q='';state.view='faze';state.listN=15;state.prioN=5;state.sortBy='prio';openPh.clear();state.fPr.clear();state.prOpen=false;state.splitOpen=false;state.highlightTaskIdx=null;state.skClientFilter=null}
 function resetUi(){resetFilters();state.screen='mojdan';state.drawerName=null;state.modal=null}
 function openDrawer(name){state.drawerName=name;state.drawerTab='pregled';syncOverlays()}
 function closeDrawer(){state.drawerName=null;syncOverlays()}
+let focusReturn=null;
+const FOCUSABLE_SEL='button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+function focusables(root){return [...root.querySelectorAll(FOCUSABLE_SEL)].filter(el=>!el.hidden&&el.getAttribute('aria-hidden')!=='true')}
+function overlayRoot(){
+  if(state.drawerName) return $('#drawerPanel');
+  if(state.modal==='call') return $('#callOv .modal');
+  if(state.modal==='visit') return $('#visitOv .modal');
+  if(state.modal==='newTask') return $('#newTaskOv .modal');
+  if(state.modal==='predodeli') return $('#predOv .modal');
+  return null;
+}
+function activateFocusTrap(){
+  const root=overlayRoot();
+  $('#drawerOv').setAttribute('aria-hidden',state.drawerName?'false':'true');
+  ['callOv','visitOv','newTaskOv','predOv'].forEach(id=>{const el=$('#'+id);if(el)el.setAttribute('aria-hidden',el.classList.contains('open')?'false':'true')});
+  if(!root){if(focusReturn&&typeof focusReturn.focus==='function'){focusReturn.focus();focusReturn=null}return}
+  if(!focusReturn) focusReturn=document.activeElement;
+  const f=focusables(root);
+  (f[0]||root).focus();
+}
 function syncOverlays(){
   $('#drawerOv').classList.toggle('open',!!state.drawerName);
   $('#callOv').classList.toggle('open',state.modal==='call');
@@ -672,9 +704,35 @@ function syncOverlays(){
   $('#newTaskOv').classList.toggle('open',state.modal==='newTask');
   $('#predOv').classList.toggle('open',state.modal==='predodeli');
   renderDrawer();
+  requestAnimationFrame(activateFocusTrap);
 }
 function anyOverlay(){return state.drawerName||state.modal}
-function closeAllOverlays(){closeDrawer();state.modal=null;callIdx=null;syncOverlays()}
+function closeAllOverlays(){
+  closeDrawer();state.modal=null;callIdx=null;syncOverlays();
+}
+function scrollHighlightTask(idx){
+  requestAnimationFrame(()=>{
+    const el=document.querySelector(`[data-task-row="${idx}"]`);
+    if(el){el.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>{state.highlightTaskIdx=null;render()},2400)}
+  });
+}
+function gotoTask(taskIdx){
+  const tk=openTasks().find(t=>t.i===taskIdx);
+  if(!tk){toast('Naloga ni več med odprtimi.');return}
+  state.screen='naloge';state.view='seznam';state.q=tk.who;state.fPh=null;state.highlightTaskIdx=taskIdx;
+  state.drawerName=null;syncOverlays();render();toast('Naloga '+taskEntityId(taskIdx));scrollHighlightTask(taskIdx);
+}
+function gotoClaim(claimIdx){
+  const C=CL();if(!C||!C[claimIdx]){toast('Škoda ni najdena.');return}
+  state.screen='skode';state.skClientFilter=C[claimIdx].c;state.drawerName=null;syncOverlays();render();
+  toast('Škoda SKD-'+claimKey(claimIdx));
+  requestAnimationFrame(()=>{const el=document.querySelector(`[data-claim-row="${claimIdx}"]`);el?.scrollIntoView({block:'center'})});
+}
+function gotoClientSkode(name){
+  const n=name||state.drawerName;
+  if(!n){toast('Ni izbrane stranke.');return}
+  state.screen='skode';state.skClientFilter=n;state.drawerName=null;syncOverlays();render();
+}
 function openTasks(){return TK().map((t,i)=>({...t,i})).filter(t=>!done.has(key(t.i)))}
 function matches(t,o){
   if(o.st&&o.st!=='vse'&&!t.st.includes(o.st))return false;
@@ -786,7 +844,7 @@ function boardHtml(rest){
   const cols=ph.map((p,pi)=>{
     const items=rest.filter(t=>t.ph===p), open=openPh.has(p), inline=items.length<=8;
     const vis=(open&&inline)?items:items.slice(0,3);
-    const cards=vis.map(t=>`<div class="pc ${t.flag||''}" data-pc="${t.i}"><div class="l1"><b>${clientLink(t.who)}</b><span class="pt" data-p="${esc(t.pr)}">${esc(t.pr)}</span></div><div class="l2"><span class="w">${esc(t.what)}</span><span class="pill ${t.tone}">${esc(t.when)}</span></div></div>`).join('');
+    const cards=vis.map(t=>`<div class="pc ${t.flag||''} ${state.highlightTaskIdx===t.i?'hi':''}" data-pc="${t.i}" data-task-row="${t.i}"><div class="l1"><b>${clientLink(t.who)}</b><span class="pt" data-p="${esc(t.pr)}">${esc(t.pr)}</span></div><div class="l2"><span class="w">${esc(t.what)}</span><span class="pill ${t.tone}">${esc(t.when)}</span></div></div>`).join('');
     let more='';
     if(items.length>3) more=inline?`<button class="morebtn" data-ph="${esc(p)}">${open?'Skrij':'+ še '+(items.length-3)}</button>`:`<button class="morebtn" data-phlist="${esc(p)}">Odpri vse (${items.length}) →</button>`;
     return `<div class="phase"><h5><span>${esc(p)}</span><span class="c">${items.length}</span></h5><div class="ph-bar f${pi+1}"></div>${cards||'<div class="none">Ni drugih nalog</div>'}${more}</div>`;
@@ -800,7 +858,7 @@ function listHtml(f){
   else if(state.sortBy==='vrsta') arr.sort((a,b)=>PT.indexOf(a.pr)-PT.indexOf(b.pr)||rank(a)-rank(b)||a.i-b.i);
   else arr.sort((a,b)=>PHASES[state.role].indexOf(a.ph)-PHASES[state.role].indexOf(b.ph)||rank(a)-rank(b)||a.i-b.i);
   const shown=arr.slice(0,state.listN);
-  const rows=shown.map(t=>`<div class="trow ${t.flag==='late'?'flagl':t.flag==='warn'?'flagw':''}"><div class="ico ${t.ty}">${ICON[t.ty]}</div>
+  const rows=shown.map(t=>`<div class="trow ${t.flag==='late'?'flagl':t.flag==='warn'?'flagw':''} ${state.highlightTaskIdx===t.i?'hi':''}" data-task-row="${t.i}"><div class="ico ${t.ty}">${ICON[t.ty]}</div>
     <div class="tc"><b>${clientLink(t.who)}</b> <small>· ${esc(t.what)}</small></div><span class="tpr"><span class="pt" data-p="${esc(t.pr)}">${esc(t.pr)}</span></span><span class="tph">${esc(t.ph)}</span><span class="pill ${t.tone}">${esc(t.when)}</span>
     <button class="btn ${btnLabel(t)==='Pokliči'?'pri':''} sm" data-task="${t.i}">${esc(btnLabel(t))}</button></div>`).join('');
   const left=arr.length-shown.length;
@@ -831,7 +889,8 @@ function claimsHtml(){
   const C=CL(); if(!C) return '';
   const all=[...C].sort((a,b)=>b.att-a.att), att=all.filter(c=>c.att).length;
   const src=state.skAtt?all.filter(c=>c.att):all, vis=state.skAll?src:src.slice(0,5);
-  const rows=vis.map(c=>`<div class="sk ${c.att?'att':''}" data-sk="${esc(c.c)}"><span class="dot"></span><div class="m"><b>${clientLink(c.c)}</b><span>${esc(c.t)} · ${esc(c.d)}</span></div><span class="pill ${c.att?'late':'soon'}">${esc(c.s)}</span></div>`).join('');
+  const C0=CL()||[];
+  const rows=vis.map(c=>{const ci=C0.findIndex(x=>x.c===c.c&&x.t===c.t&&x.s===c.s);return `<div class="sk ${c.att?'att':''}" data-sk="${esc(c.c)}" data-claim-row="${ci}"><span class="dot"></span><div class="m"><b>${clientLink(c.c)}</b><span><span class="entity-id">${esc('SKD-'+claimKey(ci))}</span> · ${esc(c.t)} · ${esc(c.d)}</span></div><span class="pill ${c.att?'late':'soon'}">${esc(c.s)}</span></div>`}).join('');
   const more=src.length>5?`<div class="more"><button class="btn sm" data-skall="1">${state.skAll?'Skrij':'Prikaži vse ('+src.length+')'}</button></div>`:'';
   return `<section class="card"><div class="sec-title"><span>Škode mojih strank</span></div>
     <div class="skhead"><span class="badge">${att}</span><span><b>zahtevajo pozornost</b> · <span style="color:var(--t3)">${all.length} odprtih</span></span><button class="fc plain ${state.skAtt?'on':''}" data-skatt="1" style="margin-left:auto">Samo pozornost</button></div>
@@ -839,9 +898,11 @@ function claimsHtml(){
 }
 function claimsPageHtml(){
   const C=CL(); if(!C) return '<section class="card"><div class="empty">Škode niso na voljo za to vlogo.</div></section>';
-  const all=[...C].sort((a,b)=>b.att-a.att);
-  const rows=all.map(c=>`<div class="sk ${c.att?'att':''}" data-sk="${esc(c.c)}"><span class="dot"></span><div class="m"><b>${clientLink(c.c)}</b><span>${esc(c.t)} · ${esc(c.d)}</span></div><span class="pill ${c.att?'late':'soon'}">${esc(c.s)}</span></div>`).join('');
-  return `<section class="card"><div class="sec-title">Škode strank</div><div class="scrollbox" style="max-height:none">${rows}</div></section>`;
+  let all=[...C].sort((a,b)=>b.att-a.att);
+  if(state.skClientFilter) all=all.filter(c=>c.c===state.skClientFilter);
+  const filterChip=state.skClientFilter?`<div style="margin-bottom:8px"><span class="afl">Stranka: ${esc(state.skClientFilter)} <button type="button" data-skfilter-clear="1" aria-label="Počisti filter">✕</button></span></div>`:'';
+  const rows=all.map(c=>{const ci=C.findIndex(x=>x.c===c.c&&x.t===c.t&&x.s===c.s);return `<div class="sk ${c.att?'att':''}" data-sk="${esc(c.c)}" data-claim-row="${ci}"><span class="dot"></span><div class="m"><b>${clientLink(c.c)}</b><span><span class="entity-id">${esc('SKD-'+claimKey(ci))}</span> · ${esc(c.t)} · ${esc(c.d)}</span></div><span class="pill ${c.att?'late':'soon'}">${esc(c.s)}</span></div>`}).join('');
+  return `${filterChip}<section class="card"><div class="sec-title">Škode strank <span class="cnt">(${all.length})</span></div><div class="scrollbox" style="max-height:none">${rows||'<div class="empty">Ni škod za filter.</div>'}</div></section>`;
 }
 function sideHtml(d){
   return `<div class="side"><section class="card"><div class="sec-title">Današnji termini</div>${d.slots.map(s=>`<div class="slot"><span class="tm">${s.t}</span><div><b>${clientLink(s.m)}</b><div class="s">${esc(s.s)}</div></div></div>`).join('')}</section>${claimsHtml()}</div>`;
@@ -942,11 +1003,16 @@ function railHtml(){
 const DRAWER_TABS=['pregled','police','ponudbe','skode','aktivnosti'];
 const DRAWER_LAB={pregled:'Pregled',police:'Police',ponudbe:'Ponudbe',skode:'Škode',aktivnosti:'Aktivnosti'};
 function drawerTabBody(c,tab){
-  if(tab==='pregled') return `<p><b>Segment:</b> ${esc(c.segment)}</p><p><b>Premija (demo):</b> ${esc(c.premija)}</p><p><b>Kontakt:</b> ${esc(c.contact)}</p><p><b>Primarna vrsta:</b> <span class="pt" data-p="${esc(c.pr)}">${esc(c.pr)}</span></p>`;
-  if(tab==='police') return c.police.map(p=>`<div class="arow" style="border:0"><div class="m"><b>${esc(p.n)}</b><span>${esc(p.t)} · ${esc(p.s)}</span></div></div>`).join('');
-  if(tab==='ponudbe') return c.ponudbe.map(p=>`<div class="arow" style="border:0"><div class="m"><b>${esc(p.t)}</b><span>${esc(p.d)}</span></div></div>`).join('');
-  if(tab==='skode') return c.skode.length?c.skode.map(s=>`<div class="arow" style="border:0"><span class="m"><b>${esc(s.t)}</b><span>${esc(s.s)}</span></span></div>`).join(''):'<p class="ss">Ni odprtih škod.</p>';
-  return c.aktivnosti.map(a=>`<div class="arow" style="border:0"><div class="m"><b>${esc(a.t)}</b><span>${esc(a.d)}</span></div></div>`).join('');
+  const goTask=idx=>idx==null?'':`<button type="button" class="btn sm row-link" data-goto-task="${idx}">Odpri nalogo →</button>`;
+  const goClaim=ci=>`<button type="button" class="btn sm row-link" data-goto-claim="${ci}">V škodah →</button>`;
+  if(tab==='pregled') return `<p><b>Segment:</b> ${esc(c.segment)}</p><p><b>Premija (demo):</b> ${esc(c.premija)}</p><p><b>Kontakt:</b> ${esc(c.contact)}</p><p><b>Primarna vrsta:</b> <span class="pt" data-p="${esc(c.pr)}">${esc(c.pr)}</span></p>
+    <p class="ss">Povezano: ${c.openTasks} ${c.openTasks===1?'naloga':'nalog'} · ${c.openClaims} ${c.openClaims===1?'škoda':'škode'}</p>
+    ${c.tasks[0]?`<button type="button" class="btn sm pri" data-goto-task="${c.tasks[0].i}">Najnujnejša naloga (${esc(taskEntityId(c.tasks[0].i))})</button>`:''}
+    ${c.skode[0]?`<button type="button" class="btn sm" style="margin-top:6px" data-goto-claim="${c.skode[0].claimIdx}">Škoda ${esc(c.skode[0].entityId)}</button>`:''}`;
+  if(tab==='police') return c.police.map(p=>`<div class="arow" style="border:0;padding:8px 0"><div class="m"><b>${esc(p.n)}</b><span><span class="entity-id">${esc(p.id)}</span> · ${esc(p.t)} · ${esc(p.s)}</span></div>${goTask(p.taskIdx)}</div>`).join('');
+  if(tab==='ponudbe') return c.ponudbe.map(p=>`<div class="arow" style="border:0;padding:8px 0"><div class="m"><b>${esc(p.t)}</b><span><span class="entity-id">${esc(p.id)}</span> · ${esc(p.ph)} · ${esc(p.d)}</span></div>${goTask(p.taskIdx)}</div>`).join('');
+  if(tab==='skode') return c.skode.length?c.skode.map(s=>`<div class="arow" style="border:0;padding:8px 0"><div class="m"><b>${esc(s.t)}</b><span><span class="entity-id">${esc(s.entityId)}</span> · ${esc(s.s)} · ${esc(s.d)}</span></div>${goClaim(s.claimIdx)}</div>`).join(''):`<p class="ss">Ni odprtih škod.</p><button type="button" class="btn sm" data-goto-skodes>Vse moje škode</button>`;
+  return c.aktivnosti.map(a=>`<div class="arow" style="border:0;padding:8px 0"><div class="m"><b>${esc(a.t)}</b><span>${a.id!=='—'?`<span class="entity-id">${esc(a.id)}</span> · `:''}${esc(a.d)}</span></div>${goTask(a.taskIdx)}</div>`).join('');
 }
 function renderDrawer(){
   if(!state.drawerName){$('#drawerTabs').innerHTML='';$('#drawerBody').innerHTML='';return}
@@ -954,8 +1020,12 @@ function renderDrawer(){
   $('#drawerTitle').textContent=c.name;
   $('#drawerSub').textContent=c.segment+' · '+c.pr;
   $('#drawerTabs').innerHTML=DRAWER_TABS.map(t=>`<button type="button" data-dtab="${t}" class="${state.drawerTab===t?'on':''}">${DRAWER_LAB[t]}</button>`).join('');
-  const qa=`<div class="qa"><button class="btn sm pri" data-task-call="1">Pokliči</button><button class="btn sm" data-new="1">Nova naloga</button><button class="btn sm" data-nav-go="skode">Škode</button></div>`;
-  const copilot=`<div class="copilot" style="margin-top:12px"><b>AI predlog</b><ul><li><b>AI predlog:</b> Ponudi dopolnilno zavarovanje.</li><li><b>AI predlog:</b> Preveri zadnjo ponudbo.</li><li><b>AI predlog:</b> Načrtuj obnovo police.</li></ul></div>`;
+  const qa=`<div class="qa"><button type="button" class="btn sm pri" data-drawer-call="1">Pokliči</button><button type="button" class="btn sm" data-new="1">Nova naloga</button><button type="button" class="btn sm" data-goto-skodes>Škode stranke</button></div>`;
+  const t0=c.tasks[0], s0=c.skode[0];
+  const copilot=`<div class="copilot" style="margin-top:12px"><b>Priprava na obisk</b><ul>
+    <li><b>AI predlog – preveri:</b> ${t0?`Naloga ${esc(taskEntityId(t0.i))} · ${esc(t0.what)}`:'Ni odprtih nalog.'}</li>
+    <li><b>AI predlog – preveri:</b> ${s0?`Škoda ${esc(s0.entityId)} · ${esc(s0.s)}`:'Ni odprtih škod.'}</li>
+    <li><b>AI predlog – preveri:</b> Ponudi dopolnilo za ${esc(c.pr)}.</li></ul></div>`;
   $('#drawerBody').innerHTML=qa+drawerTabBody(c,state.drawerTab)+copilot;
 }
 function syncNav(){
@@ -993,9 +1063,9 @@ function render(){
   else if(state.screen==='naloge') h=nalogeScreen();
   else if(state.screen==='koledar') h=calHtml();
   else if(state.screen==='stranke') h=strankeHtml();
-  else if(state.screen==='skode') h=`<div class="head"><div><h1>Škode</h1></div></div>`+claimsPageHtml();
+  else if(state.screen==='skode') h=`<div class="head"><div><h1>Škode</h1></div></div><div id="skodePage">${claimsPageHtml()}</div>`;
   else if(state.screen==='analitika') h=analitikaHtml();
-  h+=`<p class="foot">Triglav 360 demo · en datoteka, brez zaledja. Vloge, števila in AI predlogi so samo za predstavitev. Primerjava z vrstniki: ${state.showPeer?'vklopljena':'izklopljena (privzeto)'}. Esc zapre odprte plasti.</p>`;
+  h+=`<p class="foot">Prototip · izmišljeni podatki · plani, definicija Priporočenega popusta in viri opozoril čakajo na potrditev.</p>`;
   $('#view').innerHTML=h;
   $('#railBody').innerHTML=state.screen==='mojdan'?railHtml():'<p class="ss">Panel je na voljo na zaslonu Moj dan.</p>';
   if(state.keepFocus){const s=$('#q')||$('#globalQ');if(s){s.focus();const L=s.value.length;s.setSelectionRange(L,L)}state.keepFocus=false}
@@ -1004,9 +1074,18 @@ function render(){
 
 /* ===== DOGODKI ===== */
 function handleViewClick(e){
-  const t=e.target.closest('[data-act],[data-do],[data-actall],[data-fst],[data-fkt],[data-view],[data-phrm],[data-clear],[data-prio],[data-more],[data-task],[data-pc],[data-ph],[data-phlist],[data-sk],[data-skall],[data-skatt],[data-dec],[data-al],[data-new],[data-prbtn],[data-prclear],[data-split],[data-client],[data-visit],[data-nav-go],[data-cal],[data-ana],[data-period],[data-dtab]');
+  const t=e.target.closest('[data-act],[data-do],[data-actall],[data-fst],[data-fkt],[data-view],[data-phrm],[data-clear],[data-prio],[data-more],[data-task],[data-pc],[data-ph],[data-phlist],[data-sk],[data-skall],[data-skatt],[data-skfilterClear],[data-dec],[data-al],[data-new],[data-prbtn],[data-prclear],[data-split],[data-client],[data-visit],[data-nav-go],[data-cal],[data-ana],[data-period],[data-dtab],[data-goto-task],[data-goto-claim],[data-goto-skodes],[data-drawer-call]');
   if(!t)return;
   const ds=t.dataset, resetPg=()=>{state.listN=15;state.prioN=5};
+  if(ds.gotoTask!==undefined){gotoTask(+ds.gotoTask);return}
+  if(ds.gotoClaim!==undefined){gotoClaim(+ds.gotoClaim);return}
+  if(ds.gotoSkodes!==undefined){gotoClientSkode(state.drawerName||state.skClientFilter||'');return}
+  if(ds.skfilterClear!==undefined){state.skClientFilter=null;render();return}
+  if(ds.drawerCall!==undefined){
+    const ts=openTasks().filter(x=>x.who===state.drawerName);
+    const tk=ts.find(x=>x.kt==='klic')||ts[0];
+    if(tk&&btnLabel(tk)==='Pokliči') openCall(tk.i,tk); else toast('Klic: '+state.drawerName);
+    return}
   if(ds.client){openDrawer(ds.client);return}
   if(ds.visit){openVisit(ds.visit);return}
   if(ds.navGo){state.screen=ds.navGo;render();return}
@@ -1135,7 +1214,17 @@ $('#predX').addEventListener('click',()=>{state.modal=null;syncOverlays()});
 $('#predCancel').addEventListener('click',()=>{state.modal=null;syncOverlays()});
 $('#predOv').addEventListener('click',e=>{if(e.target.id==='predOv'){state.modal=null;syncOverlays()}});
 $('#predSave').addEventListener('click',()=>{toast('Naloge predodeljene · '+$('#predTo').value);state.modal=null;syncOverlays();render()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAllOverlays()});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeAllOverlays();return}
+  if(e.key!=='Tab') return;
+  const root=overlayRoot();
+  if(!root) return;
+  const f=focusables(root);
+  if(f.length<2) return;
+  const first=f[0], last=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+});
 render();
 </script>
 </body>
