@@ -1,8 +1,8 @@
 # Technical Specification (DRAFT) — Harness-ready
 
-**Status:** 🟡 DRAFT — safe to implement WU-000–WU-004 as specified. Not safe to implement application runtime until PRD Q2–Q5 are resolved or assumed.  
+**Status:** 🟡 DRAFT — safe to implement WU-000–WU-004 and WU-006 (Academy Follow docs). Not safe to implement application runtime until PRD Q3–Q5 are resolved or assumed. Q2 assumed: Academy Follow payload.  
 **Version:** v0.1  
-**Last updated:** 2026-09-08  
+**Last updated:** 2026-12-21  
 **Canonical location:** `docs/TECH-SPEC.md`  
 **Pinned with:** `@docs/PRD.md` `@docs/SCOPE.md` `@docs/ORCHESTRATION.md` `@docs/PLAYBOOK.md`
 
@@ -84,7 +84,11 @@ Detailed runtime loop: **[ORCHESTRATION.md](./ORCHESTRATION.md)**.
     ├── PRD.md
     ├── SCOPE.md
     ├── TECH-SPEC.md
-    └── ORCHESTRATION.md
+    ├── ORCHESTRATION.md
+    └── academy/
+        ├── README.md
+        ├── WHY.md
+        └── PROGRAM.md
 ```
 
 ### 5.2 After harness bootstrap (Phase 1 — WU-003)
@@ -215,9 +219,39 @@ Never reuse. Splits append a letter (`WU-003a`).
 
 ---
 
-### CAP-004: First vertical slice (placeholder)
+### CAP-004: Academy Follow payload (docs)
 
-**Goal:** `[DRAFT — resolve Q2/Q3]` Prove the harness on one thin runtime path.  
+**Goal:** I need a WHY + program a builder can run without staff inventing grades.  
+**Context:** First product on the harness; follows public Horowitz Andreessen Academy philosophy.  
+**Success:** Sprint 0 is runnable from PROGRAM.md. **Failure:** a clone of a16z.com or fake admissions.  
+**Constraints:** Docs only. No impersonation. TTPN endgame is mandatory.  
+**Pinned context:** `@docs/academy/README.md` `@docs/academy/WHY.md` `@docs/academy/PROGRAM.md` `@docs/SCOPE.md`
+
+**Contracts**
+
+- **Input:** Public Academy launch (2026-09-22) + user request to emphasize assignments → research → pick → startup
+- **Output:** Three files under `docs/academy/`
+- **Errors:** Verbatim dump of the announcement; missing TTPN; grades
+
+**Invariants**
+
+- Always: cite their school as *theirs*; assess by ships
+- Never: claim their partners, faculty, or tuition-free fellowship as this repo’s
+
+**Examples**
+
+- ✅ Good: five pillars in WHY; sprints A0–A5 in PROGRAM
+- ❌ Bad: “Apply now to Horowitz Andreessen Academy via this site”
+
+**Work units:** WU-006  
+**Verify:** file existence + grep TTPN / America / no-grades  
+**Done when:** SCOPE in-list item 8 is true
+
+---
+
+### CAP-005: First runtime vertical slice (placeholder)
+
+**Goal:** `[DRAFT — resolve Q3]` Prove the harness on one thin runtime path (optional Academy site or other app).  
 **Do not start** until SCOPE Phase 2 entry is true.  
 **When started:** add contracts, examples, WUs here *before* coding.
 
@@ -303,9 +337,25 @@ Legend: `docs` = this milestone; `phase1` = rules; `blocked` = waiting on Q-ids.
 
 ### WU-005 — First runtime vertical slice
 
-**Status:** 🚫 **blocked** on Q2, Q3 (and Q4/Q5 if the slice needs data/auth).
+**Status:** 🚫 **blocked** on Q3 (and Q4/Q5 if the slice needs data/auth). Q2 assumed (Academy Follow docs, not an app).
 
-When unblocked, replace this stub with a full PLAYBOOK §4.2 capability + WUs. Until then, agents MUST NOT create `package.json` / `src/` “to get ready.”
+When unblocked, replace this stub with a full PLAYBOOK §4.2 capability + WUs (CAP-005). Until then, agents MUST NOT create `package.json` / `src/` “to get ready.”
+
+---
+
+### WU-006 — Publish Academy Follow pack
+
+| | |
+|---|---|
+| **Status** | specified for this PR |
+| **Goal** | WHY (five pillars) + PROGRAM (assignments → TTPN → startup) exist and are honest |
+| **Depends on** | WU-002 |
+| **Pins** | `@docs/academy/README.md` `@docs/academy/WHY.md` `@docs/academy/PROGRAM.md` `@docs/SCOPE.md` |
+| **Files** | create `docs/academy/*`; edit SCOPE, PRD, TECH-SPEC, docs README, root README |
+| **Don’t** | scaffold a website; impersonate a16z admissions; copy the Academy announcement verbatim |
+| **Acceptance** | Given a new clone, When a builder opens `docs/academy/README.md`, Then they can reach WHY + PROGRAM and the TTPN endgame |
+| **Verify** | `test -f docs/academy/WHY.md && test -f docs/academy/PROGRAM.md && grep -q "TTPN" docs/academy/PROGRAM.md && grep -q "America" docs/academy/WHY.md` |
+| **Rollback** | delete `docs/academy/`; revert harness pointers |
 
 ---
 
@@ -336,6 +386,7 @@ When unblocked, replace this stub with a full PLAYBOOK §4.2 capability + WUs. U
 | WU | Test seat |
 |----|-----------|
 | WU-000–002 | File/section existence; human PLAYBOOK §5.9 |
+| WU-006 | File existence; TTPN + five pillars present |
 | WU-003 | Rule files exist; later: a prompt eval if we add one |
 | WU-004 | `git check-ignore` |
 | Future UI WUs | Browser (or substitute) per project UI rule; a11y checks named in the WU |
@@ -361,6 +412,12 @@ Metrics placeholders (not Locked): silent-invention count, Verify pass rate, HIT
 @docs/README.md @docs/PLAYBOOK.md @docs/PRD.md @docs/SCOPE.md @docs/TECH-SPEC.md @docs/ORCHESTRATION.md
 ```
 
+**Academy Follow session**
+
+```text
+@docs/academy/README.md @docs/academy/WHY.md @docs/academy/PROGRAM.md @docs/SCOPE.md
+```
+
 **Implement WU-00x**
 
 ```text
@@ -376,7 +433,9 @@ Metrics placeholders (not Locked): silent-invention count, Verify pass rate, HIT
 - [x] Layers named
 - [x] Layout for Phase 0 named
 - [x] CAP-001–003 described
-- [x] WU-000–WU-005 listed (005 blocked)
+- [x] CAP-004 Academy Follow described
+- [x] WU-000–WU-006 listed (005 blocked)
 - [x] Envelope + audit + ID grammar
-- [ ] Q2/Q3 unblocks CAP-004
+- [x] Q2 assumed (Academy Follow docs)
+- [ ] Q3 unblocks CAP-005
 - [ ] WU-003/004 implemented on a Phase 1 PR
