@@ -2,7 +2,7 @@
 
 **Status:** 🟡 DRAFT  
 **Version:** v0.1  
-**Last updated:** 2026-09-08  
+**Last updated:** 2026-12-21  
 **Canonical location:** `docs/ORCHESTRATION.md`  
 **Owns:** control loop, context assembly, rules, tools, HITL, bootstrap sequence  
 **Does not own:** product stories (PRD), in/out list (SCOPE), WU inventory (TECH-SPEC)
@@ -273,8 +273,10 @@ Until we have real ETL/jobs, **the WU graph is the DAG**.
 
 ```text
 WU-000 → WU-001 → WU-002 → WU-003 → WU-004
-                              ↘
-                               WU-005 (blocked)
+                 ↘
+                  WU-006 (Academy Follow docs)
+                               ↘
+                                WU-005 (blocked on Q3)
 ```
 
 Rules:

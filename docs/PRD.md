@@ -7,10 +7,10 @@
 **Stakeholders / Approvers:** `[DRAFT — resolve]`  
 **Status:** 🟡 DRAFT  
 **Version:** v0.1 Draft  
-**Last Updated:** 2026-09-08  
+**Last Updated:** 2026-12-21  
 **Canonical Location:** `docs/PRD.md`
 
-> **Harness note:** Safe to implement documentation and orchestration bootstrap (WU-000–WU-004). Application runtime work waits on Q1–Q8 where marked.
+> **Harness note:** Safe to implement documentation, Academy Follow pack (WU-006), and orchestration bootstrap (WU-000–WU-004). Application runtime work waits on Q1, Q3–Q8 where marked. **Q2 assumed:** first product payload = Academy Follow (see `docs/academy/`).
 
 ---
 
@@ -20,7 +20,9 @@
 
 This repository (`Cursor-` / **Cursor Cloud Agents**) starts nearly empty. The immediate product is not a random web app: it is an **AI-enabled development workspace** that can operate as a *trusted AI employee* — high flexibility, explicit context, rule-based governance, and human oversight.
 
-The first milestone is **documentation-as-harness**: a PRD, scope, tech spec, and orchestration architecture that later coding sessions can execute step by step.
+The first milestone was **documentation-as-harness**: a PRD, scope, tech spec, and orchestration architecture that later coding sessions can execute step by step.
+
+The first **payload** on that harness is **Academy Follow**: elaborate *why they build* (Horowitz Andreessen Academy, public 2026 launch), then run a program whose endgame is picking Topic × Technology × Pain × Need and building a startup. Full text: [`docs/academy/`](./academy/README.md). This PRD does not duplicate that essay.
 
 ### Problem (1–3 sentences)
 
@@ -135,6 +137,14 @@ by doing PRD + scope + tech spec + orchestration as an executable harness
 - **Goals:** Problem/solution stay true
 - **Success:** PRD §1 and §5 still match what shipped
 
+#### Persona E — “Kai” the Academy Follow builder
+
+- **Role:** High-school graduate or early undergraduate (or anyone running the Follow)
+- **Goals:** Learn by building; pick a TTPN; start a company or become indispensable
+- **Frustrations:** Grades that measure compliance; being told what to build
+- **Environment:** This repo + a city table (SF if they have it; density anyway)
+- **Success:** Weekly ships; a TTPN canvas that survives the pass tests in PROGRAM.md
+
 ---
 
 ## 5) User Stories, Flows, and Acceptance Criteria
@@ -148,6 +158,9 @@ by doing PRD + scope + tech spec + orchestration as an executable harness
 - **Story 5:** As a **cloud agent**, I want **file paths, Don’t-lists, and contracts**, so that **I do not invent structure**.
 - **Story 6:** As a **cloud agent**, I want **numbered open questions**, so that **I can record assumptions instead of locking fake decisions**.
 - **Story 7:** As a **builder**, I want **an orchestration bootstrap from an empty repo**, so that **I can recreate the harness elsewhere**.
+- **Story 8:** As a **young builder**, I want **a program of assignments, research, and exploration with no fake grades**, so that **I practice building as the core skill**.
+- **Story 9:** As a **young builder**, I want **to pick a Topic × Technology × Pain × Need**, so that **I start a company (or take a real operator seat) instead of exploring forever**.
+- **Story 10:** As a **supervisor / parent**, I want **ships I can see**, so that **I know the spark has a place that does not sand it down**.
 
 ### 5.2 Critical User Flows (3–5 journeys)
 
@@ -199,6 +212,16 @@ by doing PRD + scope + tech spec + orchestration as an executable harness
 - **Edge cases:** Tooling missing in the environment → bootstrap lists fallbacks (see ORCHESTRATION).
 - **Acceptance:** A reader can complete bootstrap using only `ORCHESTRATION.md`.
 
+#### Flow F — Run Academy Follow Sprint 0 → pick
+
+- **Steps:**
+  1. Read `docs/academy/WHY.md` (five pillars).
+  2. Execute Sprint 0–3 assignments in PROGRAM.md (assignments, research, exploration).
+  3. Fill TTPN; kill two ideas; start Sprint 5 or a real co-op.
+- **Success scenario:** A `pursuits/<handle>/TTPN.md` that passes the five tests.
+- **Edge cases:** Exploring forever with no pick; impersonating a16z partners; fake user interviews.
+- **Acceptance:** Given a builder in Sprint 4, When they claim a startup, Then TTPN.md exists and interviews are logged.
+
 ---
 
 ## 6) Requirements (What must be built)
@@ -231,9 +254,34 @@ by doing PRD + scope + tech spec + orchestration as an executable harness
 - [x] `docs/SCOPE.md` has in/out, phases, decision log
 - [x] `docs/TECH-SPEC.md` has architecture + WUs + Verify
 - [x] `docs/ORCHESTRATION.md` has from-scratch bootstrap
-- [ ] Q1–Q8 answered or explicitly assumed before runtime WUs
+- [x] Q2 assumed (Academy Follow payload) — still open for control-plane vs site
+- [ ] Q1, Q3–Q8 answered or explicitly assumed before runtime WUs
 
 **Design artifacts:** N/A (no UI this milestone)
+
+---
+
+#### Feature: Academy Follow (payload)
+
+- **Overview:** WHY essay (America / Tech / Opinion / Culture / Charts) plus a program of assignments, to-dos, research, and exploration whose endgame is a TTPN startup (or a real operator seat).
+- **Priority:** Critical for this revision — this is the answer to “what do we harness *for*?”
+- **Complexity:** Moderate (curriculum honesty, not a CMS)
+- **User value:** Builders get a path; agents get a PROGRAM.md they can execute as WUs later
+
+**Functional requirements:**
+
+1. `docs/academy/README.md` maps WHY + PROGRAM
+2. WHY covers the five pillars and cites the Academy as *source*, not *us*
+3. PROGRAM has weekly to-dos, sprints, TTPN canvas, co-op rules, no grades
+4. Endgame is pick topic-technology-pain-need → build
+
+**Acceptance criteria:**
+
+- [x] WHY.md and PROGRAM.md exist
+- [x] SCOPE forbids impersonation and a marketing site this milestone
+- [ ] First named builder folder under `pursuits/` (later WU; do not invent people)
+
+**Design artifacts:** Editorial structure only (five pillars). No Figma.
 
 ---
 
@@ -315,6 +363,10 @@ by doing PRD + scope + tech spec + orchestration as an executable harness
 - **Vibe coding:** High-speed generation **inside** harness constraints (not unconstrained improvisation).
 - **Orchestration:** How goals are decomposed, context assembled, tools invoked, and results integrated.
 - **Rule:** Persistent instruction in `.cursor/rules/` with a defined trigger (always / glob / requested / manual).
+- **Academy Follow:** Independent program in `docs/academy/` that follows the public *why* of the Horowitz Andreessen Academy; not that school.
+- **Pursuit:** Student-chosen project, quest, or rabbit hole; core unit of education.
+- **TTPN:** Topic × Technology × Pain × Need — the pick before a startup or operator seat.
+- **Ship:** A thing in the world (URL, binary, letter, invoice); the unit of assessment. No GPA.
 
 ### 7.2 Domain Model (DRAFT)
 
@@ -430,7 +482,11 @@ project-root/
     ├── PRD.md
     ├── SCOPE.md
     ├── TECH-SPEC.md
-    └── ORCHESTRATION.md
+    ├── ORCHESTRATION.md
+    └── academy/
+        ├── README.md
+        ├── WHY.md
+        └── PROGRAM.md
 ```
 
 ---
@@ -510,7 +566,8 @@ Runtime product KPIs (adoption, latency, incidents) are **out of this milestone*
 ### 13.3 Open Questions (must be resolved)
 
 - [ ] **Q1** Who is the named PM / Tech Lead / Design Lead for this repo?
-- [ ] **Q2** Is the v1 *product* (a) the harness/docs themselves, (b) a Cloud Agent control plane, (c) a specific end-user app built *with* the harness, or (d) all three in sequence?
+- [x] **Q2** Is the v1 *product* (a) the harness/docs themselves, (b) a Cloud Agent control plane, (c) a specific end-user app built *with* the harness, or (d) all three in sequence?  
+  **Assumed 2026-12-21:** (a) is done; next is (c) as **Academy Follow docs** (not an app yet). (b) is later. A five-pillar *site* is a future CAP, not this revision. `[assumption]`
 - [ ] **Q3** Application stack for the first code slice (Next.js App Router vs other; TS vs Python)?
 - [ ] **Q4** Is a database required in the first vertical slice? Which engine?
 - [ ] **Q5** Auth model for any future UI (none / magic link / OAuth / SSO)?
@@ -539,6 +596,7 @@ Runtime product KPIs (adoption, latency, incidents) are **out of this milestone*
 | Date | Version | Changes | Author |
 |------|---------|---------|--------|
 | 2026-09-08 | v0.1 Draft | Initial DRAFT PRD scaffold for Cursor Cloud Agents | Cloud Agent |
+| 2026-12-21 | v0.2 Draft | Q2 assumed: Academy Follow payload; stories 8–10; pointer to `docs/academy/` | Cloud Agent |
 
 ---
 

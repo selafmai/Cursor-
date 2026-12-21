@@ -1,6 +1,7 @@
 # Documentation Playbook — Anatomy of a DRAFT that can drive a harness
 
 **Status:** 🟡 DRAFT (method is stable; examples will track the product)  
+**Last updated:** 2026-12-21  
 **Purpose:** Define *what must be in a DRAFT*, *which topics to cover*, *how to write documentation that an agent can execute*, and *the anatomy of a great tech spec* for vibe-coding / harness engineering.
 
 This file is **craft**, not product. Product decisions live in `PRD.md`, `SCOPE.md`, and `TECH-SPEC.md`.
@@ -473,5 +474,6 @@ and propose answers as Open Questions (Qn) with default-if-we-must.
 | Boundaries | `SCOPE.md` |
 | Executable design | `TECH-SPEC.md` |
 | Runtime from scratch | `ORCHESTRATION.md` |
+| Academy Follow why + program | `academy/` |
 
 When in doubt, add a work unit, not a paragraph.

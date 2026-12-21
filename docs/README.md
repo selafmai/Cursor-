@@ -2,7 +2,7 @@
 
 **Status:** 🟡 DRAFT scaffold  
 **Audience:** humans (PM / eng / design) and AI agents implementing via a vibe-coding harness  
-**Last updated:** 2026-09-08  
+**Last updated:** 2026-12-21  
 **Canonical location:** `docs/`
 
 This pack is the **source of truth** for what we are building, what we are not building, how the system is orchestrated, and how an agent should implement work **one verified slice at a time**.
@@ -20,8 +20,9 @@ Read in this order. Do not skip.
 | 2 | [SCOPE.md](./SCOPE.md) | Boundaries: in / out / later; phase gates |
 | 3 | [TECH-SPEC.md](./TECH-SPEC.md) | How it is built: architecture, interfaces, work units, verification |
 | 4 | [ORCHESTRATION.md](./ORCHESTRATION.md) | How the agent/runtime is assembled from scratch |
+| 5 | [academy/README.md](./academy/README.md) | First payload: why they build + Academy Follow program |
 
-If two documents disagree, **PRD wins on intent**, **SCOPE wins on boundaries**, **TECH-SPEC wins on implementation**, and a new decision must be recorded in `SCOPE.md` § Decision log.
+If two documents disagree, **PRD wins on intent**, **SCOPE wins on boundaries**, **TECH-SPEC wins on implementation**, and a new decision must be recorded in `SCOPE.md` § Decision log. Academy Follow owns *why/program copy*; it must not contradict SCOPE on impersonation.
 
 ---
 
@@ -43,6 +44,7 @@ If two documents disagree, **PRD wins on intent**, **SCOPE wins on boundaries**,
 | SCOPE | In/out, phases, decisions | How to implement |
 | TECH-SPEC | Architecture, contracts, work units, verification | Market positioning |
 | ORCHESTRATION | Runtime, context loop, rules, HITL, bootstrap sequence | Feature backlog |
+| academy/ | Why they build; TTPN program | Harness craft; a16z admissions |
 
 ---
 
@@ -65,6 +67,7 @@ If two documents disagree, **PRD wins on intent**, **SCOPE wins on boundaries**,
 - [x] Scope DRAFT with in/out, phases, decision log
 - [x] Tech spec DRAFT written as a step-by-step harness
 - [x] Orchestration architecture from a blank repo
+- [x] Academy Follow pack (WHY five pillars + PROGRAM TTPN endgame)
 - [ ] Product-specific answers filled for every `[DRAFT — resolve]`
 - [ ] Rules under `.cursor/rules/` generated from locked decisions
 - [ ] First vertical-slice work unit implemented against this spec
